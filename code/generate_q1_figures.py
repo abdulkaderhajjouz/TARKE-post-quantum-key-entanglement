@@ -1,9 +1,9 @@
 """
-Publication-Grade Scientific Figure Suite for TARKE v2
+Publication-Grade Scientific Figure Suite for TARKE
 Target Journal: Journal of Information Security and Applications (JISA, Elsevier, Scopus Q1)
 
 Generates 6 camera-ready vector PDF + 350-DPI PNG figures directly from the
-upgraded v2 empirical benchmark CSV/JSON datasets (OpenSSL 3.5 MemoryBIO +
+empirical benchmark CSV/JSON datasets (OpenSSL 3.5 MemoryBIO +
 LLVM x86-64 KEMs + 4-Vector Adversarial Audit + Separated QUIC/TCP Transport).
 """
 
@@ -77,14 +77,14 @@ def save_both(fig: plt.Figure, basename: str) -> None:
 
 
 # =========================================================================
-# FIGURE 1: Architectural Comparison Schematic (v2 EtC-HMAC 64 B + Dual Modes)
+# FIGURE 1: Architectural Comparison Schematic (EtC-HMAC 64 B + Dual Modes)
 # =========================================================================
 def make_fig1() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.75))
     titles = [
         "(a) Naive Inline Tri-Hybrid\n(MTU Fragmentation & 100% QUIC $3\\times$ Stall)",
         "(b) Staged Post-Handshake KeyUpdate\n(100% Early 1-RTT HNDL Exposure Window)",
-        "(c) Proposed TARKE v2 Architecture\n(Sub-MTU + 64 B EtC-HMAC TAKE + 0 B Warm)",
+        "(c) Proposed TARKE Architecture\n(Sub-MTU + 64 B EtC-HMAC TAKE + 0 B Warm)",
     ]
     bg_tints = ["#FFF5F5", "#FFFBEB", "#F0FDF4"]
     border_cols = ["#D55E00", "#E69F00", "#009E73"]
@@ -421,7 +421,7 @@ def make_fig2(summary: dict) -> None:
         color=COLORS["tarke_cold"],
         edgecolor="#1A202C",
         lw=0.8,
-        label="Proposed TARKE v2 (64-B EtC-HMAC + Signed c_ctQ/CV2/Role-Inv)",
+        label="Proposed TARKE (64-B EtC-HMAC + Signed c_ctQ/CV2/Role-Inv)",
     )
     for b in b1:
         ax1.text(
@@ -522,8 +522,8 @@ def make_fig3(summary: dict) -> None:
         ("RFC10024", "RFC 10024 ML-KEM-768 (1-Fam.)", COLORS["single_pqc"]),
         ("StagedHQC_Safe2RTT", "Staged HQC (Blocking 2-RTT)", COLORS["staged"]),
         ("NaiveInline", "Naive Inline Tri-Hybrid", COLORS["naive_tri"]),
-        ("TARKE_Cold", "TARKE v2 Cold-Start", COLORS["tarke_cold"]),
-        ("TARKE_Warm", "TARKE v2 Warm-Epoch", COLORS["tarke_warm"]),
+        ("TARKE_Cold", "TARKE Cold-Start", COLORS["tarke_cold"]),
+        ("TARKE_Warm", "TARKE Warm-Epoch", COLORS["tarke_warm"]),
     ]
 
     fig, (ax1, ax2) = plt.subplots(
@@ -578,7 +578,7 @@ def make_fig3(summary: dict) -> None:
         ("RFC 10024 (ML-KEM)", [0.0, 0.0, 0.0, 100.0], COLORS["single_pqc"]),
         ("Async KeyUpdate", [0.0, 0.0, 0.0, 100.0], COLORS["staged"]),
         ("Naive Inline Tri-Hybrid", [100.0, 100.0, 100.0, 0.0], COLORS["naive_tri"]),
-        ("TARKE v2 (Cold & Warm)", [0.0, 0.0, 0.0, 0.0], COLORS["tarke_cold"]),
+        ("TARKE (Cold & Warm)", [0.0, 0.0, 0.0, 0.0], COLORS["tarke_cold"]),
     ]
     for idx_c, (lbl, vals, col) in enumerate(comp_schemes):
         pos = x2 + (idx_c - 1.5) * w2
@@ -630,8 +630,8 @@ def make_fig4() -> None:
     cfg = [
         ("NaiveInline", "Naive Inline P99 Tail", COLORS["naive_tri"], "-", "s", "p99"),
         ("StagedHQC_Safe2RTT", "Staged HQC 2-RTT P99", COLORS["staged"], "--", "^", "p99"),
-        ("TARKE_Cold", "TARKE v2 Cold P99", COLORS["tarke_cold"], "-", "o", "p99"),
-        ("TARKE_Warm", "TARKE v2 Warm P99", COLORS["tarke_warm"], "-", "D", "p99"),
+        ("TARKE_Cold", "TARKE Cold P99", COLORS["tarke_cold"], "-", "o", "p99"),
+        ("TARKE_Warm", "TARKE Warm P99", COLORS["tarke_warm"], "-", "D", "p99"),
         ("RFC10024", "RFC 10024 P99 (1-Fam.)", COLORS["single_pqc"], ":", "x", "p99"),
     ]
     for pref, lbl, col, ls, mk, stat in cfg:
@@ -794,7 +794,7 @@ def make_fig5() -> None:
 
 
 # =========================================================================
-# FIGURE 6: TAKE v2 (64 B EtC-HMAC) Throughput & LLVM/C-AVX2 E2E CPU
+# FIGURE 6: TAKE (64 B EtC-HMAC) Throughput & LLVM/C-AVX2 E2E CPU
 # =========================================================================
 def make_fig6(summary: dict) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 4.35))
@@ -814,7 +814,7 @@ def make_fig6(summary: dict) -> None:
         color=COLORS["tarke_cold"],
         edgecolor="#1A202C",
         lw=0.7,
-        label="TAKE v2 Protect + 64B EtC-HMAC Seal (MB/s)",
+        label="TAKE Protect + 64B EtC-HMAC Seal (MB/s)",
     )
     ax1.bar(
         x + w / 2,
@@ -823,14 +823,14 @@ def make_fig6(summary: dict) -> None:
         color=COLORS["single_pqc"],
         edgecolor="#1A202C",
         lw=0.7,
-        label="TAKE v2 Verify + Unmask (MB/s)",
+        label="TAKE Verify + Unmask (MB/s)",
     )
     ax1.set_xticks(x)
     ax1.set_xticklabels(payloads)
     ax1.set_ylim(0, 330)
     ax1.set_xlabel("Early 1-RTT Streamed Payload Size")
     ax1.set_ylabel("Sustained OpenSSL C Throughput (MB/s)")
-    ax1.set_title("(a) TAKE v2 (64-B EtC-HMAC) Throughput & Wire Delta")
+    ax1.set_title("(a) TAKE (64-B EtC-HMAC) Throughput & Wire Delta")
 
     ax1_r = ax1.twinx()
     ax1_r.spines["top"].set_visible(False)

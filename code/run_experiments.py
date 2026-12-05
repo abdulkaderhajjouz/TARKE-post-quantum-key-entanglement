@@ -1,10 +1,10 @@
 """
 Reproducible Empirical, OpenSSL 3.5 MemoryBIO Packet-Emulator, and Discrete-Event
-Transport Benchmark Suite for TARKE v2 (Journal of Information Security and Applications).
+Transport Benchmark Suite for TARKE (Journal of Information Security and Applications).
 
 Executes all 4 upgraded experimental campaigns:
   - Experiment 1: LLVM x86-64 & OpenSSL 3.5 C Microbenchmarks (KEMs, Ed25519, Cauchy
-                  GF(2^8) MDS, TAKE v2 64-B EtC-HMAC) + Realistic End-to-End CPU
+                  GF(2^8) MDS, TAKE 64-B EtC-HMAC) + Realistic End-to-End CPU
                   (paired with calibrated C/AVX2 liboqs 0.12 hardware reference).
   - Experiment 2: 4-Vector Adversarial Cryptographic & Functional Audit (1,000 sessions):
                   (V1) HNDL {C,L}+sk_sig key-disclosure functional non-leakage,
@@ -323,7 +323,7 @@ def run_experiment_1(iters: int = 400) -> Dict[str, Any]:
             )
     _write_csv(RESULTS_DIR / "exp1_mds_slicer.csv", mds_rows)
 
-    # TAKE v2 (64-B EtC-HMAC CMT-4 anchor) streaming throughput
+    # TAKE (64-B EtC-HMAC CMT-4 anchor) streaming throughput
     take_rows: List[Dict[str, Any]] = []
     k_fast, iv_fast = os.urandom(32), os.urandom(12)
     k_enc, k_mac, iv_s, h_t2 = os.urandom(32), os.urandom(32), os.urandom(12), os.urandom(32)
@@ -424,19 +424,19 @@ def run_experiment_1(iters: int = 400) -> Dict[str, Any]:
         _ = aead.decrypt(st2.iv_tri, c_app, b"")
         t_naive.append((time.perf_counter() - t0) * 1e6)
 
-        # 4a. TARKE v2 Cold-Start (COLD_PIPELINED, 1-Sig Opportunistic + MDS + TAKE 64-B)
+        # 4a. TARKE Cold-Start (COLD_PIPELINED, 1-Sig Opportunistic + MDS + TAKE 64-B)
         t0 = time.perf_counter()
         _, tr_cp, _, _ = engine768.run_cold_start_session(
             app32k, mode="COLD_PIPELINED", ek_arrived_with_ch=True
         )
         t_cold_pipe.append((time.perf_counter() - t0) * 1e6)
 
-        # 4b. TARKE v2 Cold-Start (COLD_ROLE_INV, QUIC ML-KEM-512 + Direct K_tri)
+        # 4b. TARKE Cold-Start (COLD_ROLE_INV, QUIC ML-KEM-512 + Direct K_tri)
         t0 = time.perf_counter()
         _, tr_ri, _, _ = engine512.run_cold_start_session(app32k, mode="COLD_ROLE_INV")
         t_cold_rinv.append((time.perf_counter() - t0) * 1e6)
 
-        # 5. TARKE v2 Warm-Epoch (0-B HQC Ratchet + Ed25519 + Direct K_tri)
+        # 5. TARKE Warm-Epoch (0-B HQC Ratchet + Ed25519 + Direct K_tri)
         t0 = time.perf_counter()
         _, tr_w = engine768.run_warm_epoch_session(app32k, cli_r, srv_r)
         t_warm.append((time.perf_counter() - t0) * 1e6)
@@ -461,9 +461,9 @@ def run_experiment_1(iters: int = 400) -> Dict[str, Any]:
         ("1. Classical TLS 1.3 (X25519+Ed25519)", 128, t_cls, False, False, False),
         ("2. RFC 10024 (X25519MLKEM768+Ed25519)", 2400, t_rfc, True, False, False),
         ("3. Naive Inline Tri-Hybrid (+Ed25519)", 9130, t_naive, True, False, True),
-        ("4a. TARKE v2 Cold (Pipelined+MDS+TAKE)", tr_cp.handshake_wire_bytes, t_cold_pipe, True, False, True),
-        ("4b. TARKE v2 Cold (QUIC Role-Inv)", tr_ri.handshake_wire_bytes, t_cold_rinv, False, True, True),
-        ("5. TARKE v2 Warm (0-B HQC Ratchet)", tr_w.handshake_wire_bytes, t_warm, True, False, False),
+        ("4a. TARKE Cold (Pipelined+MDS+TAKE)", tr_cp.handshake_wire_bytes, t_cold_pipe, True, False, True),
+        ("4b. TARKE Cold (QUIC Role-Inv)", tr_ri.handshake_wire_bytes, t_cold_rinv, False, True, True),
+        ("5. TARKE Warm (0-B HQC Ratchet)", tr_w.handshake_wire_bytes, t_warm, True, False, False),
     ]:
         st = _summarize_us(np.array(samples))
         cpu_rows.append(
@@ -1005,9 +1005,9 @@ def run_experiment_3(trials_per_cell: int = 5000) -> Dict[str, Any]:
         "Classical TLS 1.3 (OpenSSL Default Unpruned)": openssl_info["base_tls13_ch_bytes"],
         "RFC 10024 (X25519MLKEM768)": compact_tls13_ch - 32 + 1216,
         "Naive Inline Tri-Hybrid": compact_tls13_ch - 32 + 3465,
-        "TARKE v2 Cold (TCP Pipelined ML768)": compact_tls13_ch - 32 + 1248 + 12,
-        "TARKE v2 Cold (QUIC Role-Inv ML512)": 1078,
-        "TARKE v2 Warm (TCP ML768)": compact_tls13_ch - 32 + 1216 + 48,
+        "TARKE Cold (TCP Pipelined ML768)": compact_tls13_ch - 32 + 1248 + 12,
+        "TARKE Cold (QUIC Role-Inv ML512)": 1078,
+        "TARKE Warm (TCP ML768)": compact_tls13_ch - 32 + 1216 + 48,
     }
     for name, ch_sz in actual_ch_sizes.items():
         dpi_audit.append(

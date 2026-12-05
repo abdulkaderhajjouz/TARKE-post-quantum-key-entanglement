@@ -1,18 +1,18 @@
 """
-Complete TARKE v2 (Temporal All-or-Nothing Ratcheted Key Entanglement) Protocol Engine.
+Complete TARKE (Temporal All-or-Nothing Ratcheted Key Entanglement) Protocol Engine.
 
 Upgraded & Formally Verified Implementation:
   1. Cascaded Swap-Invariant DualPRF Key Schedule (HMAC-SHA384 / HKDF-Expand-SHA384)
      combining X25519, ML-KEM-768/512, and HQC-128 (or Warm Epoch Ratchet state) with
      strict Stage-1 key separation (K_hs, K_fast_ae, K_chain) and Stage-2 directional
      sealing key-pairs (K_seal_enc, K_seal_mac, IV_seal), K_tri, fin_2, and E_0.
-  2. TAKE v2 (Temporal All-or-Nothing Key Entanglement) Streaming Engine:
+  2. TAKE (Temporal All-or-Nothing Key Entanglement) Streaming Engine:
      - Inner streaming AES-256-CTR(K_pkg, N_pkg) key-entangled transformation
      - Outer AES-256-GCM(K_fast_ae) immediate anti-DoS record authentication
      - Streaming SHA3-256 Keccak sponge accumulator h_ell (200 B constant state)
      - Pure Standard-Model EtC-HMAC CMT-4 64-byte key-committing anchor:
          C_body = AES-256-CTR(K_seal_enc, IV_seal, K_pkg XOR h_ell)      [32 B]
-         T_cmt  = HMAC-SHA3-256(K_seal_mac, "TARKE-CMT4-v2|" || K_seal_enc
+         T_cmt  = HMAC-SHA3-256(K_seal_mac, "TARKE-ETCCMT4|" || K_seal_enc
                                 || IV_seal || H_256(T_2) || h_ell || C_body) [32 B]
        Eliminates Albertini et al. AES-GCM GHASH multi-key linear-completion attacks
        with tight 1:1 CRHF reduction to SHA3-256 (zero Random Oracle / zero Ideal Cipher).
@@ -84,7 +84,7 @@ def compute_cmt4_tag(
     """
     Pure Standard-Model EtC-HMAC CMT-4 Committing Tag (32 B):
       T_cmt = HMAC-SHA3-256(K_seal_mac,
-                "TARKE-CMT4-v2|" || K_seal_enc || IV_seal || H_256(T_2) || h_ell || C_body)
+                "TARKE-ETCCMT4|" || K_seal_enc || IV_seal || H_256(T_2) || h_ell || C_body)
     All concatenated fields have strictly fixed widths (14+32+12+32+32+32 = 154 B),
     guaranteeing a bijection on (K_seal_enc, IV_seal, H_256(T_2), h_ell, C_body) and a
     tight 1:1 reduction to SHA3-256 collision resistance with zero GHASH algebra.
@@ -98,7 +98,7 @@ def compute_cmt4_tag(
         or len(c_body) != 32
     ):
         raise ValueError("Invalid fixed-width field lengths for EtC-HMAC CMT-4 tag")
-    bind_input = b"TARKE-CMT4-v2|" + k_seal_enc + iv_seal + h_t2_256 + h_ell + c_body
+    bind_input = b"TARKE-ETCCMT4|" + k_seal_enc + iv_seal + h_t2_256 + h_ell + c_body
     return hmac.new(k_seal_mac, bind_input, hashlib.sha3_256).digest()
 
 
@@ -140,8 +140,8 @@ class CascadedDualPRFKeySchedule:
                            XOR HMAC(Ext(salt_B, k_b), "R"||ctx||k_a)
     """
 
-    SALT_A = b"TARKE-v2-DUALPRF-EXTRACT-SALT-ALPHA-384"
-    SALT_B = b"TARKE-v2-DUALPRF-EXTRACT-SALT-BETA--384"
+    SALT_A = b"TARKE-KS-DUALPRF-EXTRACT-SALT-ALPHA-384"
+    SALT_B = b"TARKE-KS-DUALPRF-EXTRACT-SALT-BETA--384"
 
     @classmethod
     def dual_prf(cls, key_a: bytes, key_b: bytes, context: bytes) -> bytes:
@@ -219,7 +219,7 @@ class CascadedDualPRFKeySchedule:
 
 
 # ============================================================================
-# 2. TAKE v2 (Temporal All-or-Nothing Key Entanglement) Streaming Engine
+# 2. TAKE (Temporal All-or-Nothing Key Entanglement) Streaming Engine
 # ============================================================================
 
 
@@ -254,7 +254,7 @@ class TAKESender:
             algorithms.AES(bytes(self._k_pkg)), modes.CTR(ctr_iv16)
         ).encryptor()
         self._sha3 = hashlib.sha3_256()
-        self._sha3.update(b"TAKE-v2|" + self.n_pkg)
+        self._sha3.update(b"TAKE|" + self.n_pkg)
         self._total_bytes = 0
         self._seq_no = 0
         self._sealed = False
@@ -372,7 +372,7 @@ class TAKEReceiver:
                 self._purge_quarantine()
                 raise BufferError("TAKE staging buffer quota B_max exceeded")
             self._n_pkg = n_pkg
-            self._sha3.update(b"TAKE-v2|" + self._n_pkg)
+            self._sha3.update(b"TAKE|" + self._n_pkg)
         else:
             y_chunk = inner
             if self._staged_bytes + len(y_chunk) > self._max_staging_bytes:
@@ -696,7 +696,7 @@ class TARKEProtocolEngine:
 
         if mode == "COLD_PIPELINED":
             pk_hqc, sk_hqc = self.hqc.keygen()
-            c_ekq = hashlib.sha3_256(b"tarke-v2 ekQ|" + pk_hqc).digest()
+            c_ekq = hashlib.sha3_256(b"tarke-ks ekQ|" + pk_hqc).digest()
 
             # Optional opportunistic 1-signature binding when Flight-1 ek_Q arrives alongside CH
             pre_ct_hqc: Optional[bytes] = None
@@ -704,10 +704,10 @@ class TARKEProtocolEngine:
             c_ctq_opt = b""
             if ek_arrived_with_ch and stage2_sig_mode != "unauthenticated_stage2":
                 pre_ct_hqc, pre_ss_hqc_srv = self.hqc.encaps(pk_hqc)
-                c_ctq_opt = hashlib.sha3_256(b"tarke-v2 ctQ|" + pre_ct_hqc).digest()
+                c_ctq_opt = hashlib.sha3_256(b"tarke-ks ctQ|" + pre_ct_hqc).digest()
 
             transcript_t1 = (
-                b"TARKE-v2-T1-PIPE|"
+                b"TARKE-KS-T1-PIPE|"
                 + pk_ecc
                 + ek_ml
                 + c_ekq
@@ -722,8 +722,8 @@ class TARKEProtocolEngine:
                 ss_ecc_srv, ss_ml_srv, transcript_t1
             )
 
-            sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-v2-CV1|" + st1_srv.h_t1)
-            if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-v2-CV1|" + st1_cli.h_t1, sig_r1):
+            sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-KS-CV1|" + st1_srv.h_t1)
+            if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-KS-CV1|" + st1_cli.h_t1, sig_r1):
                 raise ValueError("Server Stage-1 CertificateVerify signature failed")
 
             cli_slicer = AuthenticatedMDSSlicer(
@@ -752,7 +752,7 @@ class TARKEProtocolEngine:
                 expected_stream_id=self.STREAM_ID_HQC_PK,
                 transcript_aad=st1_srv.h_t1,
             )
-            if hashlib.sha3_256(b"tarke-v2 ekQ|" + pk_hqc_srv).digest() != c_ekq:
+            if hashlib.sha3_256(b"tarke-ks ekQ|" + pk_hqc_srv).digest() != c_ekq:
                 raise ValueError("HQC encapsulation key commitment c_ekQ verification failed")
 
             if pre_ct_hqc is not None and pre_ss_hqc_srv is not None:
@@ -776,7 +776,7 @@ class TARKEProtocolEngine:
             sig_r2 = b""
             if stage2_sig_mode == "opportunistic_or_cv2" and not ek_arrived_with_ch:
                 sig_r2 = Ed25519Auth.sign(
-                    self.sk_sig_srv, b"TARKE-v2-CV2|" + st2_srv.h_t2_384
+                    self.sk_sig_srv, b"TARKE-KS-CV2|" + st2_srv.h_t2_384
                 )
 
             # Simulate active online S_on = {C, L} MITM substituting ct_Q' under leaked K_hs
@@ -807,7 +807,7 @@ class TARKEProtocolEngine:
             )
 
             if c_ctq_opt:
-                if hashlib.sha3_256(b"tarke-v2 ctQ|" + ct_hqc_cli).digest() != c_ctq_opt:
+                if hashlib.sha3_256(b"tarke-ks ctQ|" + ct_hqc_cli).digest() != c_ctq_opt:
                     raise ValueError(
                         "Active MITM detected: ct_Q violated signed c_ctQ commitment"
                     )
@@ -820,7 +820,7 @@ class TARKEProtocolEngine:
 
             if stage2_sig_mode == "opportunistic_or_cv2" and not ek_arrived_with_ch:
                 if not Ed25519Auth.verify(
-                    self.pk_sig_srv, b"TARKE-v2-CV2|" + st2_cli.h_t2_384, wire_sig_r2
+                    self.pk_sig_srv, b"TARKE-KS-CV2|" + st2_cli.h_t2_384, wire_sig_r2
                 ):
                     raise ValueError(
                         "Active MITM detected: Stage-2 CertificateVerify_2 signature invalid"
@@ -852,9 +852,9 @@ class TARKEProtocolEngine:
         elif mode == "COLD_ROLE_INV":
             # Server generates HQC keypair and commits c_ekQ inside signed T_1 (1 signature!)
             pk_hqc, sk_hqc = self.hqc.keygen()
-            c_ekq = hashlib.sha3_256(b"tarke-v2 ekQ|" + pk_hqc).digest()
+            c_ekq = hashlib.sha3_256(b"tarke-ks ekQ|" + pk_hqc).digest()
             transcript_t1 = (
-                b"TARKE-v2-T1-RINV|" + pk_ecc + ek_ml + ct_ecc + ct_ml + c_ekq
+                b"TARKE-KS-T1-RINV|" + pk_ecc + ek_ml + ct_ecc + ct_ml + c_ekq
             )
             st1_cli = CascadedDualPRFKeySchedule.derive_stage1(
                 ss_ecc_cli, ss_ml_cli, transcript_t1
@@ -863,9 +863,9 @@ class TARKEProtocolEngine:
                 ss_ecc_srv, ss_ml_srv, transcript_t1
             )
 
-            sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-v2-CV1|" + st1_srv.h_t1)
+            sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-KS-CV1|" + st1_srv.h_t1)
             sig_r2 = b""
-            if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-v2-CV1|" + st1_cli.h_t1, sig_r1):
+            if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-KS-CV1|" + st1_cli.h_t1, sig_r1):
                 raise ValueError("Server Stage-1 CertificateVerify signature failed")
 
             cli_slicer = AuthenticatedMDSSlicer(
@@ -894,7 +894,7 @@ class TARKEProtocolEngine:
                 expected_stream_id=self.STREAM_ID_HQC_PK,
                 transcript_aad=st1_cli.h_t1,
             )
-            if hashlib.sha3_256(b"tarke-v2 ekQ|" + pk_hqc_cli).digest() != c_ekq:
+            if hashlib.sha3_256(b"tarke-ks ekQ|" + pk_hqc_cli).digest() != c_ekq:
                 raise ValueError("Active MITM detected: Server ek_Q violated signed c_ekQ")
 
             # Client encapsulates directly to Server's signed ek_Q and knows K_tri at 1.0-RTT!
@@ -1010,7 +1010,7 @@ class TARKEProtocolEngine:
 
         epoch_num = cli_ratchet.epoch_index + 1
         transcript_t1 = (
-            b"TARKE-v2-WARM-T1|"
+            b"TARKE-KS-WARM-T1|"
             + struct.pack("!I", epoch_num)
             + pk_ecc
             + ek_ml
@@ -1020,8 +1020,8 @@ class TARKEProtocolEngine:
         st1_cli = CascadedDualPRFKeySchedule.derive_stage1(ss_ecc_cli, ss_ml_cli, transcript_t1)
         st1_srv = CascadedDualPRFKeySchedule.derive_stage1(ss_ecc_srv, ss_ml_srv, transcript_t1)
 
-        sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-v2-WARM-CV1|" + st1_srv.h_t1)
-        if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-v2-WARM-CV1|" + st1_cli.h_t1, sig_r1):
+        sig_r1 = Ed25519Auth.sign(self.sk_sig_srv, b"TARKE-KS-WARM-CV1|" + st1_srv.h_t1)
+        if not Ed25519Auth.verify(self.pk_sig_srv, b"TARKE-KS-WARM-CV1|" + st1_cli.h_t1, sig_r1):
             raise ValueError("Warm Stage-1 server signature verification failed")
 
         w_cli = cli_ratchet.ratchet_step(st1_cli.h_t1)

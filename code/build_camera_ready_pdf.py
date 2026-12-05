@@ -38,7 +38,7 @@ def build_overleaf_zips() -> Tuple[Path, Path, Path]:
     z1 = PKG_DIR / "Overleaf_Elsevier_Computers_and_Security_Q1.zip"
     z2 = PKG_DIR / "Overleaf_IEEE_TIFS_Q1.zip"
 
-    # Keep Elsevier C&S dir synchronized with the hardened v2 JISA manuscript
+    # Keep Elsevier C&S dir synchronized with the JISA manuscript
     shutil.copy2(JISA_DIR / "main_jisa.tex", ELSEVIER_DIR / "main_elsevier.tex")
     shutil.copy2(JISA_DIR / "references.bib", ELSEVIER_DIR / "references.bib")
     shutil.copy2(JISA_DIR / "highlights.tex", ELSEVIER_DIR / "highlights.tex")

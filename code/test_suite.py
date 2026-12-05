@@ -1,5 +1,5 @@
-"""
-Comprehensive Mathematical, Cryptographic, and Adversarial Unit Test Suite for TARKE v2.
+﻿"""
+Comprehensive Mathematical, Cryptographic, and Adversarial Unit Test Suite for TARKE.
 
 Verifies (17/17 tests):
   1. X25519 & Ed25519 OpenSSL 3.5 C exact sizes & round-trip correctness.
@@ -11,7 +11,7 @@ Verifies (17/17 tests):
   4. GF(2^8) field axioms, exhaustive C(8,3)=56 Cauchy MDS erasure patterns, sub-MTU
      (<= 960 B) frame invariant, and poisoned-slice AEAD pre-decoding rejection.
   5. Explicit GF(2^128) GHASH multi-key linear-completion exploit against legacy 48-B
-     HtE[AES-256-GCM] (Albertini et al.) vs 100% immunity of TARKE v2's 64-B EtC-HMAC
+     HtE[AES-256-GCM] (Albertini et al.) vs 100% immunity of TARKE's 64-B EtC-HMAC
      CMT-4 anchor.
   6. Active online MITM under simultaneous S_on = {C, L} compromise: demonstrating
      Stage-2 ct_Q' substitution against unauthenticated-Stage-2 pipelining and 100%
@@ -269,12 +269,12 @@ class TestReedSolomonGF256AndMDSSlicer(unittest.TestCase):
             )
 
 
-class TestTARKEv2SecurityAndAdversarialProofs(unittest.TestCase):
+class TestTARKESecurityAndAdversarialProofs(unittest.TestCase):
     def test_10_ghash_multikey_exploit_on_legacy_aesgcm_vs_etc_hmac_immunity(self) -> None:
         """
         Empirically demonstrate Albertini et al. [43] GF(2^128) linear-completion attack on
         48-byte HtE[AES-256-GCM] (producing a SINGLE 48-byte anchor valid under two distinct
-        derived keys L1 != L2 with ZERO SHA3-256 collision!), and prove TARKE v2's 64-byte
+        derived keys L1 != L2 with ZERO SHA3-256 collision!), and prove TARKE's 64-byte
         EtC-HMAC anchor blocks equivocation completely.
         """
         # 1. Two distinct tuples -> two distinct HtE keys L1 != L2 (NO SHA3-256 collision!)
@@ -325,7 +325,7 @@ class TestTARKEv2SecurityAndAdversarialProofs(unittest.TestCase):
         pt2 = AESGCM(l2).decrypt(iv2, forged_48b_gcm, aad2)
         self.assertNotEqual(pt1, pt2)
 
-        # 3. Verify TARKE v2's 64-byte EtC-HMAC CMT-4 anchor rejects any distinct second tuple
+        # 3. Verify TARKE's 64-byte EtC-HMAC CMT-4 anchor rejects any distinct second tuple
         k_fast, iv_fast = os.urandom(32), os.urandom(12)
         recs, c_anchor64 = TAKESender(k_fast, iv_fast).push_chunk(b"msg"), None
         sender = TAKESender(k_fast, iv_fast)
@@ -354,7 +354,7 @@ class TestTARKEv2SecurityAndAdversarialProofs(unittest.TestCase):
         """
         Verify exact active MITM behavior under simultaneous real-time S_on = {C, L} break:
           - Unauthenticated Stage-2 pipelined mode allows MITM ct_Q' substitution.
-          - TARKE v2 COLD_PIPELINED (both Opportunistic 1-Sig c_ctQ and Detached CertVerify_2)
+          - TARKE COLD_PIPELINED (both Opportunistic 1-Sig c_ctQ and Detached CertVerify_2)
             and COLD_ROLE_INV deterministically block active ct_Q' substitution.
         """
         engine = TARKEProtocolEngine(hqc_ct_bytes=4481)
