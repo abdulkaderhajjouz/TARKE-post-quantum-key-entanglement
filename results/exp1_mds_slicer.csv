@@ -1,0 +1,7 @@
+config,operation,wire_bytes,frame_bytes,mean_us,p99_us
+"ek_Q RS(4,3)",Slice + AEAD Seal,3088,772,30.52,45.32
+"ek_Q RS(4,3)",Verify + Loss-Free,3088,772,28.56,39.72
+"ek_Q RS(4,3)",Verify + Invert (1 loss),3088,772,96.78,154.01
+"ct_Q RS(7,5)",Slice + AEAD Seal,6433,919,46.11,56.63
+"ct_Q RS(7,5)",Verify + Loss-Free,6433,919,41.8,52.01
+"ct_Q RS(7,5)",Verify + Invert (2 loss),6433,919,164.92,183.15

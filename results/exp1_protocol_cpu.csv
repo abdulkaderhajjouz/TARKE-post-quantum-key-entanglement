@@ -1,0 +1,7 @@
+protocol,hs_crypto_wire_bytes,measured_mean_us,measured_p99_us,calibrated_c_avx2_us
+1. Classical TLS 1.3 (X25519+Ed25519),128,553.55,602.22,553.55
+2. RFC 10024 (X25519MLKEM768+Ed25519),2400,2992.81,3179.91,717.87
+3. Naive Inline Tri-Hybrid (+Ed25519),9130,3808.26,4012.7,1145.85
+4a. TARKE v2 Cold (Pipelined+MDS+TAKE),11985,4624.92,4912.13,1962.51
+4b. TARKE v2 Cold (QUIC Role-Inv),11217,3496.03,3690.88,1645.29
+5. TARKE v2 Warm (0-B HQC Ratchet),2400,3315.77,3465.01,1040.83

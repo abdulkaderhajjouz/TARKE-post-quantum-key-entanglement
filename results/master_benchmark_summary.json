@@ -1,0 +1,609 @@
+{
+  "timestamp_utc": "2026-12-03T19:53:24.221192+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.9",
+  "openssl": "OpenSSL 1.1.1q  5 Jul 2022",
+  "kem_backend": "llvm-x86_64-njit",
+  "elapsed_total_sec": 68.99,
+  "exp1": {
+    "kem_microbenchmarks": [
+      {
+        "primitive": "X25519 (OpenSSL C)",
+        "pk_bytes": 32,
+        "ct_bytes": 32,
+        "wire_bytes": 64,
+        "keygen_mean_us": 86.6,
+        "encaps_mean_us": 101.11,
+        "decaps_mean_us": 95.78,
+        "full_mean_us": 283.5,
+        "full_p99_us": 278.62,
+        "c_avx2_liboqs_ref_us": 72.0
+      },
+      {
+        "primitive": "ML-KEM-512 (LLVM x86-64)",
+        "pk_bytes": 800,
+        "ct_bytes": 768,
+        "wire_bytes": 1568,
+        "keygen_mean_us": 328.38,
+        "encaps_mean_us": 530.91,
+        "decaps_mean_us": 633.98,
+        "full_mean_us": 1493.27,
+        "full_p99_us": 1702.11,
+        "c_avx2_liboqs_ref_us": 30.0
+      },
+      {
+        "primitive": "ML-KEM-768 (LLVM x86-64)",
+        "pk_bytes": 1184,
+        "ct_bytes": 1088,
+        "wire_bytes": 2272,
+        "keygen_mean_us": 553.64,
+        "encaps_mean_us": 824.18,
+        "decaps_mean_us": 944.12,
+        "full_mean_us": 2321.94,
+        "full_p99_us": 2601.52,
+        "c_avx2_liboqs_ref_us": 47.0
+      },
+      {
+        "primitive": "HQC-128 (ct=4481B, LLVM u64)",
+        "pk_bytes": 2249,
+        "ct_bytes": 4481,
+        "wire_bytes": 6730,
+        "keygen_mean_us": 63.6,
+        "encaps_mean_us": 220.05,
+        "decaps_mean_us": 334.82,
+        "full_mean_us": 618.47,
+        "full_p99_us": 717.62,
+        "c_avx2_liboqs_ref_us": 231.0
+      },
+      {
+        "primitive": "HQC-128 (ct=4433B, LLVM u64)",
+        "pk_bytes": 2249,
+        "ct_bytes": 4433,
+        "wire_bytes": 6682,
+        "keygen_mean_us": 62.65,
+        "encaps_mean_us": 201.61,
+        "decaps_mean_us": 316.62,
+        "full_mean_us": 580.88,
+        "full_p99_us": 664.11,
+        "c_avx2_liboqs_ref_us": 231.0
+      },
+      {
+        "primitive": "Ed25519 Sign+Verify (OpenSSL C)",
+        "pk_bytes": 32,
+        "ct_bytes": 64,
+        "wire_bytes": 64,
+        "keygen_mean_us": 0.0,
+        "encaps_mean_us": 101.59,
+        "decaps_mean_us": 140.29,
+        "full_mean_us": 241.88,
+        "full_p99_us": 276.91,
+        "c_avx2_liboqs_ref_us": 241.88
+      }
+    ],
+    "mds_slicer": [
+      {
+        "config": "ek_Q RS(4,3)",
+        "operation": "Slice + AEAD Seal",
+        "wire_bytes": 3088,
+        "frame_bytes": 772,
+        "mean_us": 30.52,
+        "p99_us": 45.32
+      },
+      {
+        "config": "ek_Q RS(4,3)",
+        "operation": "Verify + Loss-Free",
+        "wire_bytes": 3088,
+        "frame_bytes": 772,
+        "mean_us": 28.56,
+        "p99_us": 39.72
+      },
+      {
+        "config": "ek_Q RS(4,3)",
+        "operation": "Verify + Invert (1 loss)",
+        "wire_bytes": 3088,
+        "frame_bytes": 772,
+        "mean_us": 96.78,
+        "p99_us": 154.01
+      },
+      {
+        "config": "ct_Q RS(7,5)",
+        "operation": "Slice + AEAD Seal",
+        "wire_bytes": 6433,
+        "frame_bytes": 919,
+        "mean_us": 46.11,
+        "p99_us": 56.63
+      },
+      {
+        "config": "ct_Q RS(7,5)",
+        "operation": "Verify + Loss-Free",
+        "wire_bytes": 6433,
+        "frame_bytes": 919,
+        "mean_us": 41.8,
+        "p99_us": 52.01
+      },
+      {
+        "config": "ct_Q RS(7,5)",
+        "operation": "Verify + Invert (2 loss)",
+        "wire_bytes": 6433,
+        "frame_bytes": 919,
+        "mean_us": 164.92,
+        "p99_us": 183.15
+      }
+    ],
+    "take_throughput": [
+      {
+        "payload_kb": 4,
+        "payload_bytes": 4096,
+        "anchor_bytes": 64,
+        "stream_delta_bytes": 76,
+        "overhead_pct": 1.85547,
+        "send_mean_us": 67.68,
+        "recv_mean_us": 64.43,
+        "send_mbps": 57.72,
+        "recv_mbps": 60.63
+      },
+      {
+        "payload_kb": 16,
+        "payload_bytes": 16384,
+        "anchor_bytes": 64,
+        "stream_delta_bytes": 76,
+        "overhead_pct": 0.46387,
+        "send_mean_us": 107.23,
+        "recv_mean_us": 105.29,
+        "send_mbps": 145.71,
+        "recv_mbps": 148.4
+      },
+      {
+        "payload_kb": 64,
+        "payload_bytes": 65536,
+        "anchor_bytes": 64,
+        "stream_delta_bytes": 76,
+        "overhead_pct": 0.11597,
+        "send_mean_us": 295.25,
+        "recv_mean_us": 286.88,
+        "send_mbps": 211.69,
+        "recv_mbps": 217.86
+      },
+      {
+        "payload_kb": 256,
+        "payload_bytes": 262144,
+        "anchor_bytes": 64,
+        "stream_delta_bytes": 76,
+        "overhead_pct": 0.02899,
+        "send_mean_us": 1025.4,
+        "recv_mean_us": 1013.12,
+        "send_mbps": 243.81,
+        "recv_mbps": 246.76
+      },
+      {
+        "payload_kb": 1024,
+        "payload_bytes": 1048576,
+        "anchor_bytes": 64,
+        "stream_delta_bytes": 76,
+        "overhead_pct": 0.00725,
+        "send_mean_us": 3984.01,
+        "recv_mean_us": 4997.07,
+        "send_mbps": 251.0,
+        "recv_mbps": 200.12
+      }
+    ],
+    "e2e_protocol_cpu": [
+      {
+        "protocol": "1. Classical TLS 1.3 (X25519+Ed25519)",
+        "hs_crypto_wire_bytes": 128,
+        "measured_mean_us": 553.55,
+        "measured_p99_us": 602.22,
+        "calibrated_c_avx2_us": 553.55
+      },
+      {
+        "protocol": "2. RFC 10024 (X25519MLKEM768+Ed25519)",
+        "hs_crypto_wire_bytes": 2400,
+        "measured_mean_us": 2992.81,
+        "measured_p99_us": 3179.91,
+        "calibrated_c_avx2_us": 717.87
+      },
+      {
+        "protocol": "3. Naive Inline Tri-Hybrid (+Ed25519)",
+        "hs_crypto_wire_bytes": 9130,
+        "measured_mean_us": 3808.26,
+        "measured_p99_us": 4012.7,
+        "calibrated_c_avx2_us": 1145.85
+      },
+      {
+        "protocol": "4a. TARKE v2 Cold (Pipelined+MDS+TAKE)",
+        "hs_crypto_wire_bytes": 11985,
+        "measured_mean_us": 4624.92,
+        "measured_p99_us": 4912.13,
+        "calibrated_c_avx2_us": 1962.51
+      },
+      {
+        "protocol": "4b. TARKE v2 Cold (QUIC Role-Inv)",
+        "hs_crypto_wire_bytes": 11217,
+        "measured_mean_us": 3496.03,
+        "measured_p99_us": 3690.88,
+        "calibrated_c_avx2_us": 1645.29
+      },
+      {
+        "protocol": "5. TARKE v2 Warm (0-B HQC Ratchet)",
+        "hs_crypto_wire_bytes": 2400,
+        "measured_mean_us": 3315.77,
+        "measured_p99_us": 3465.01,
+        "calibrated_c_avx2_us": 1040.83
+      }
+    ]
+  },
+  "exp2": {
+    "adversarial_audit_rows": [
+      {
+        "vector": "V1: Retroactive HNDL ({C,L} + sk_sig Leak)",
+        "baseline_vulnerable": "TLS 1.3 / RFC 10024 / Async KeyUpdate",
+        "baseline_compromise_pct": 100.0,
+        "tarke_v2_defense": "TAKE EtC-HMAC + Warm Ratchet",
+        "tarke_v2_compromise_pct": 0.0,
+        "trials": 1000
+      },
+      {
+        "vector": "V2: Multi-Key CMT-4 GHASH Algebraic Forgery",
+        "baseline_vulnerable": "48-B HtE[AES-256-GCM] (No CMT-1)",
+        "baseline_compromise_pct": 100.0,
+        "tarke_v2_defense": "64-B EtC-HMAC-SHA3-256 Anchor",
+        "tarke_v2_compromise_pct": 0.0,
+        "trials": 1000
+      },
+      {
+        "vector": "V3a: Online Active MITM S_on={C,L} (Pipelined)",
+        "baseline_vulnerable": "1-Sig Unbound Stage-2 ct_Q",
+        "baseline_compromise_pct": 100.0,
+        "tarke_v2_defense": "Opportunistic c_ctQ (1-Sig) / CV2",
+        "tarke_v2_compromise_pct": 0.0,
+        "trials": 200
+      },
+      {
+        "vector": "V3b: Online Active MITM S_on={C,L} (QUIC Inv.)",
+        "baseline_vulnerable": "Unsigned Ephemeral Code Share",
+        "baseline_compromise_pct": 100.0,
+        "tarke_v2_defense": "COLD_ROLE_INV Signed Server c_ekQ",
+        "tarke_v2_compromise_pct": 0.0,
+        "trials": 200
+      },
+      {
+        "vector": "V4: 1-Bit Anchor/Stream Tamper Socket Leak",
+        "baseline_vulnerable": "Unquarantined Streaming Decryption",
+        "baseline_compromise_pct": 100.0,
+        "tarke_v2_defense": "Strict Pre-Release Quarantine Gate",
+        "tarke_v2_compromise_pct": 0.0,
+        "trials": 1000
+      }
+    ]
+  },
+  "exp3_openssl_validation": {
+    "openssl_version": "OpenSSL 1.1.1q  5 Jul 2022",
+    "base_tls13_ch_bytes": 243,
+    "base_tls13_sh_flight_bytes": 691,
+    "base_tls13_cfin_bytes": 80,
+    "base_tls13_app32k_wire_bytes": 32812,
+    "single_run_us": 1226.5,
+    "live_openssl_plus_tarke_cold_ms": 43.752,
+    "live_openssl_plus_tarke_warm_ms": 3.363
+  },
+  "exp3_profiles": [
+    {
+      "profile": "Datacenter LAN",
+      "transport": "QUIC",
+      "rtt_ms": 1.0,
+      "loss_pct": 0.01,
+      "mtu_bytes": 1500,
+      "Classical_mean_ms": 2.5,
+      "Classical_p99_ms": 2.5,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 2.57,
+      "RFC10024_p99_ms": 2.57,
+      "RFC10024_ch_frag_pct": 0.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 3.89,
+      "StagedHQC_Safe2RTT_p99_ms": 3.86,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 0.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 3.96,
+      "NaiveInline_p99_ms": 3.93,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 100.0,
+      "TARKE_Cold_mean_ms": 2.98,
+      "TARKE_Cold_p99_ms": 2.98,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 2.58,
+      "TARKE_Warm_p99_ms": 2.57,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    },
+    {
+      "profile": "Fiber WAN (QUIC)",
+      "transport": "QUIC",
+      "rtt_ms": 18.0,
+      "loss_pct": 0.1,
+      "mtu_bytes": 1500,
+      "Classical_mean_ms": 37.86,
+      "Classical_p99_ms": 55.61,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 38.06,
+      "RFC10024_p99_ms": 55.72,
+      "RFC10024_ch_frag_pct": 0.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 56.58,
+      "StagedHQC_Safe2RTT_p99_ms": 74.23,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 0.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 57.12,
+      "NaiveInline_p99_ms": 74.59,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 100.0,
+      "TARKE_Cold_mean_ms": 38.67,
+      "TARKE_Cold_p99_ms": 56.4,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 38.06,
+      "TARKE_Warm_p99_ms": 55.71,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    },
+    {
+      "profile": "Urban 5G (QUIC)",
+      "transport": "QUIC",
+      "rtt_ms": 35.0,
+      "loss_pct": 1.5,
+      "mtu_bytes": 1500,
+      "Classical_mean_ms": 83.46,
+      "Classical_p99_ms": 152.77,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 83.77,
+      "RFC10024_p99_ms": 153.05,
+      "RFC10024_ch_frag_pct": 0.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 124.25,
+      "StagedHQC_Safe2RTT_p99_ms": 224.37,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 0.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 128.34,
+      "NaiveInline_p99_ms": 225.8,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 100.0,
+      "TARKE_Cold_mean_ms": 94.09,
+      "TARKE_Cold_p99_ms": 193.96,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 84.24,
+      "TARKE_Warm_p99_ms": 152.97,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    },
+    {
+      "profile": "Enterprise Wi-Fi (TCP)",
+      "transport": "TCP",
+      "rtt_ms": 45.0,
+      "loss_pct": 2.5,
+      "mtu_bytes": 1500,
+      "Classical_mean_ms": 112.74,
+      "Classical_p99_ms": 240.97,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 115.06,
+      "RFC10024_p99_ms": 241.48,
+      "RFC10024_ch_frag_pct": 0.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 168.25,
+      "StagedHQC_Safe2RTT_p99_ms": 342.07,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 0.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 177.54,
+      "NaiveInline_p99_ms": 442.86,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 0.0,
+      "TARKE_Cold_mean_ms": 134.92,
+      "TARKE_Cold_p99_ms": 252.14,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 114.43,
+      "TARKE_Warm_p99_ms": 241.5,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    },
+    {
+      "profile": "LEO SatCom (QUIC)",
+      "transport": "QUIC",
+      "rtt_ms": 65.0,
+      "loss_pct": 3.5,
+      "mtu_bytes": 1500,
+      "Classical_mean_ms": 172.35,
+      "Classical_p99_ms": 349.33,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 176.98,
+      "RFC10024_p99_ms": 349.81,
+      "RFC10024_ch_frag_pct": 0.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 259.72,
+      "StagedHQC_Safe2RTT_p99_ms": 638.21,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 0.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 276.34,
+      "NaiveInline_p99_ms": 706.09,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 100.0,
+      "TARKE_Cold_mean_ms": 198.71,
+      "TARKE_Cold_p99_ms": 357.1,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 175.82,
+      "TARKE_Warm_p99_ms": 349.65,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    },
+    {
+      "profile": "Tactical IoT (QUIC 1280)",
+      "transport": "QUIC",
+      "rtt_ms": 120.0,
+      "loss_pct": 5.0,
+      "mtu_bytes": 1280,
+      "Classical_mean_ms": 389.79,
+      "Classical_p99_ms": 823.75,
+      "Classical_ch_frag_pct": 0.0,
+      "Classical_quic_stall_pct": 0.0,
+      "RFC10024_mean_ms": 407.18,
+      "RFC10024_p99_ms": 1089.95,
+      "RFC10024_ch_frag_pct": 100.0,
+      "RFC10024_quic_stall_pct": 0.0,
+      "StagedHQC_Safe2RTT_mean_ms": 592.48,
+      "StagedHQC_Safe2RTT_p99_ms": 1484.97,
+      "StagedHQC_Safe2RTT_ch_frag_pct": 100.0,
+      "StagedHQC_Safe2RTT_quic_stall_pct": 0.0,
+      "NaiveInline_mean_ms": 677.21,
+      "NaiveInline_p99_ms": 2411.36,
+      "NaiveInline_ch_frag_pct": 100.0,
+      "NaiveInline_quic_stall_pct": 100.0,
+      "TARKE_Cold_mean_ms": 486.37,
+      "TARKE_Cold_p99_ms": 1225.33,
+      "TARKE_Cold_ch_frag_pct": 0.0,
+      "TARKE_Cold_quic_stall_pct": 0.0,
+      "TARKE_Warm_mean_ms": 399.36,
+      "TARKE_Warm_p99_ms": 946.52,
+      "TARKE_Warm_ch_frag_pct": 0.0,
+      "TARKE_Warm_quic_stall_pct": 0.0
+    }
+  ],
+  "exp3_dpi_audit": [
+    {
+      "scheme": "Classical TLS 1.3 (Compact)",
+      "serialized_ch_bytes": 203,
+      "passes_dpi_1200B": true,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "Classical TLS 1.3 (OpenSSL Default Unpruned)",
+      "serialized_ch_bytes": 243,
+      "passes_dpi_1200B": true,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "RFC 10024 (X25519MLKEM768)",
+      "serialized_ch_bytes": 1387,
+      "passes_dpi_1200B": false,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "Naive Inline Tri-Hybrid",
+      "serialized_ch_bytes": 3636,
+      "passes_dpi_1200B": false,
+      "passes_dpi_1448B": false,
+      "passes_dpi_2048B": false,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "TARKE v2 Cold (TCP Pipelined ML768)",
+      "serialized_ch_bytes": 1431,
+      "passes_dpi_1200B": false,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "TARKE v2 Cold (QUIC Role-Inv ML512)",
+      "serialized_ch_bytes": 1078,
+      "passes_dpi_1200B": true,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    },
+    {
+      "scheme": "TARKE v2 Warm (TCP ML768)",
+      "serialized_ch_bytes": 1435,
+      "passes_dpi_1200B": false,
+      "passes_dpi_1448B": true,
+      "passes_dpi_2048B": true,
+      "passes_dpi_4096B": true
+    }
+  ],
+  "exp4_amortization": [
+    {
+      "n_window": 1,
+      "amortized_hqc_bytes": 9521.0,
+      "total_avg_hs_bytes": 11921.0,
+      "hqc_bw_savings_pct": 0.0
+    },
+    {
+      "n_window": 2,
+      "amortized_hqc_bytes": 4760.5,
+      "total_avg_hs_bytes": 7160.5,
+      "hqc_bw_savings_pct": 50.0
+    },
+    {
+      "n_window": 3,
+      "amortized_hqc_bytes": 3173.67,
+      "total_avg_hs_bytes": 5573.67,
+      "hqc_bw_savings_pct": 66.67
+    },
+    {
+      "n_window": 5,
+      "amortized_hqc_bytes": 1904.2,
+      "total_avg_hs_bytes": 4304.2,
+      "hqc_bw_savings_pct": 80.0
+    },
+    {
+      "n_window": 7,
+      "amortized_hqc_bytes": 1360.14,
+      "total_avg_hs_bytes": 3760.14,
+      "hqc_bw_savings_pct": 85.71
+    },
+    {
+      "n_window": 10,
+      "amortized_hqc_bytes": 952.1,
+      "total_avg_hs_bytes": 3352.1,
+      "hqc_bw_savings_pct": 90.0
+    },
+    {
+      "n_window": 15,
+      "amortized_hqc_bytes": 634.73,
+      "total_avg_hs_bytes": 3034.73,
+      "hqc_bw_savings_pct": 93.33
+    },
+    {
+      "n_window": 20,
+      "amortized_hqc_bytes": 476.05,
+      "total_avg_hs_bytes": 2876.05,
+      "hqc_bw_savings_pct": 95.0
+    },
+    {
+      "n_window": 25,
+      "amortized_hqc_bytes": 380.84,
+      "total_avg_hs_bytes": 2780.84,
+      "hqc_bw_savings_pct": 96.0
+    },
+    {
+      "n_window": 50,
+      "amortized_hqc_bytes": 190.42,
+      "total_avg_hs_bytes": 2590.42,
+      "hqc_bw_savings_pct": 98.0
+    },
+    {
+      "n_window": 100,
+      "amortized_hqc_bytes": 95.21,
+      "total_avg_hs_bytes": 2495.21,
+      "hqc_bw_savings_pct": 99.0
+    },
+    {
+      "n_window": 250,
+      "amortized_hqc_bytes": 38.08,
+      "total_avg_hs_bytes": 2438.08,
+      "hqc_bw_savings_pct": 99.6
+    }
+  ]
+}

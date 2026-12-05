@@ -1,0 +1,6 @@
+vector,baseline_vulnerable,baseline_compromise_pct,tarke_v2_defense,tarke_v2_compromise_pct,trials
+"V1: Retroactive HNDL ({C,L} + sk_sig Leak)",TLS 1.3 / RFC 10024 / Async KeyUpdate,100.0,TAKE EtC-HMAC + Warm Ratchet,0.0,1000
+V2: Multi-Key CMT-4 GHASH Algebraic Forgery,48-B HtE[AES-256-GCM] (No CMT-1),100.0,64-B EtC-HMAC-SHA3-256 Anchor,0.0,1000
+"V3a: Online Active MITM S_on={C,L} (Pipelined)",1-Sig Unbound Stage-2 ct_Q,100.0,Opportunistic c_ctQ (1-Sig) / CV2,0.0,200
+"V3b: Online Active MITM S_on={C,L} (QUIC Inv.)",Unsigned Ephemeral Code Share,100.0,COLD_ROLE_INV Signed Server c_ekQ,0.0,200
+V4: 1-Bit Anchor/Stream Tamper Socket Leak,Unquarantined Streaming Decryption,100.0,Strict Pre-Release Quarantine Gate,0.0,1000
