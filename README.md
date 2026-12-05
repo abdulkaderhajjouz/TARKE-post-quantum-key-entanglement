@@ -15,7 +15,7 @@ code/
   pqc_primitives.py         LLVM x86-64 & OpenSSL C primitives (X25519, Ed25519, ML-KEM-512/768, HQC-128)
                             with optional ctypes binding to native C liboqs
   reed_solomon_gf256.py     LLVM-compiled GF(2^8) Cauchy MDS micro-slicer and RS[46,16,31] decoder
-  tarke_protocol.py         TARKE v2 key schedule (TARKE-KS), 64-byte EtC-HMAC CMT-4 TAKE streaming gate,
+  tarke_protocol.py         TARKE key schedule (TARKE-KS), 64-byte EtC-HMAC CMT-4 TAKE streaming gate,
                             COLD_PIPELINED / COLD_ROLE_INV transport bindings, and forward-secret warm ratchet
   test_suite.py             17-test automated verification and adversarial exploit suite (including live
                             GF(2^128) GHASH multi-key dual-opening exploits and online C+L MITM tests)
