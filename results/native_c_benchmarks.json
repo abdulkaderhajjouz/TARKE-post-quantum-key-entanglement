@@ -1,0 +1,30 @@
+{
+  "openssl_version": "OpenSSL 3.5.10 1 Dec 2026",
+  "liboqs_version": "0.18.0-dev",
+  "primitives": [
+    {"name": "X25519", "pk_bytes": 32, "ct_bytes": 32, "keygen_med_us": 60.42, "encaps_med_us": 104.02, "decaps_med_us": 43.59, "total_med_us": 208.04},
+    {"name": "Ed25519", "pk_bytes": 32, "ct_bytes": 64, "keygen_med_us": 0.0, "encaps_med_us": 61.72, "decaps_med_us": 133.56, "total_med_us": 195.28},
+    {"name": "ML-KEM-512", "pk_bytes": 800, "ct_bytes": 768, "keygen_med_us": 10.56, "encaps_med_us": 11.65, "decaps_med_us": 14.15, "total_med_us": 36.36, "total_p99_us": 60.68},
+    {"name": "ML-KEM-768", "pk_bytes": 1184, "ct_bytes": 1088, "keygen_med_us": 16.94, "encaps_med_us": 17.76, "decaps_med_us": 21.87, "total_med_us": 56.57, "total_p99_us": 98.65},
+    {"name": "HQC-1", "pk_bytes": 2241, "ct_bytes": 4433, "keygen_med_us": 32.20, "encaps_med_us": 63.06, "decaps_med_us": 145.09, "total_med_us": 240.36, "total_p99_us": 336.22},
+    {"name": "ML-DSA-44", "pk_bytes": 1312, "ct_bytes": 2420, "keygen_med_us": 0.0, "encaps_med_us": 84.70, "decaps_med_us": 34.17, "total_med_us": 118.88}
+  ],
+  "take_throughput": [
+    {"size_bytes": 1024, "seal_us": 11.80, "open_us": 10.12, "seal_mbs": 82.7, "open_mbs": 96.5, "aes_gcm_mbs": 830.3, "wire_delta_bytes": 76},
+    {"size_bytes": 4096, "seal_us": 22.38, "open_us": 21.60, "seal_mbs": 174.6, "open_mbs": 180.8, "aes_gcm_mbs": 2003.5, "wire_delta_bytes": 76},
+    {"size_bytes": 16384, "seal_us": 61.42, "open_us": 62.60, "seal_mbs": 254.4, "open_mbs": 249.6, "aes_gcm_mbs": 3068.6, "wire_delta_bytes": 76},
+    {"size_bytes": 65536, "seal_us": 220.87, "open_us": 261.29, "seal_mbs": 283.0, "open_mbs": 239.2, "aes_gcm_mbs": 3560.6, "wire_delta_bytes": 76},
+    {"size_bytes": 262144, "seal_us": 878.09, "open_us": 967.70, "seal_mbs": 284.7, "open_mbs": 258.3, "aes_gcm_mbs": 3753.5, "wire_delta_bytes": 76},
+    {"size_bytes": 1048576, "seal_us": 3420.80, "open_us": 4492.92, "seal_mbs": 292.3, "open_mbs": 222.6, "aes_gcm_mbs": 3768.7, "wire_delta_bytes": 76}
+  ],
+  "cauchy_rs75_4481b": {"encode_us": 6.26, "decode_2erasures_us": 6.64},
+  "ghash_exploit_audit": {"trials": 1000, "hte_aes_gcm_48b_broken": 1000, "tarke_etc_hmac_64b_broken": 0},
+  "protocol_cpu_us": {
+    "rfc10024_x25519_mlkem768": 474.38,
+    "naive_inline_tri_hybrid": 714.75,
+    "tarke_cold_pipelined_tls13": 755.65,
+    "tarke_cold_role_inv_quic": 707.43,
+    "tarke_warm_ratchet": 478.58,
+    "warm_cpu_reduction_vs_naive_pct": 33.0
+  }
+}

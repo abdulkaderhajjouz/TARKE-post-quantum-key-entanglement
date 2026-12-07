@@ -1,0 +1,1194 @@
+>>> MODEL: model1_staged_keyupdate_hndl.pv <<<
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {10}let ekQ: kem_pk = kem_pub(dkQ) in
+    {11}out(c, (ekC,ekL));
+    {12}in(c, (ctC: bitstring,ctL: bitstring,sig1: bitstring));
+    {13}let t1: bitstring = (ekC,ekL,ctC,ctL) in
+    {14}let =t1 = checksign(pkR,t1,sig1) in
+    {15}let ssC: kem_ss = decaps(dkC,ctC) in
+    {16}let ssL: kem_ss = decaps(dkL,ctL) in
+    {17}let k_fast_ae: symkey = kdf_stage1(ssC,ssL,t1) in
+    (
+        {18}out(c, aead_enc(k_fast_ae,secret_1rtt_token));
+        {19}out(c, aead_enc(k_fast_ae,ekQ));
+        {20}in(c, enc_ctQ: bitstring);
+        {21}let ctQ: bitstring = aead_dec(k_fast_ae,enc_ctQ) in
+        {22}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+        {23}let k_tri: symkey = kdf_stage2(k_fast_ae,ssQ,(t1,ekQ,ctQ)) in
+        {24}out(c, aead_enc(k_tri,secret_post_update_data))
+    ) | (
+        {25}phase 1;
+        {26}out(c, (dkC,dkL))
+    )
+) | (
+    {27}!
+    {28}let skR_1: skey = skR in
+    {29}in(c, (ekC_1: kem_pk,ekL_1: kem_pk));
+    {30}new rC: bitstring;
+    {31}new rL: bitstring;
+    {32}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+    {33}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+    {34}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+    {35}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+    {36}let t1_1: bitstring = (ekC_1,ekL_1,ctC_1,ctL_1) in
+    {37}let sig1_1: bitstring = sign(skR_1,t1_1) in
+    (
+        {38}out(c, (ctC_1,ctL_1,sig1_1));
+        {39}let k_fast_ae_1: symkey = kdf_stage1(ssC_1,ssL_1,t1_1) in
+        {40}in(c, enc_req: bitstring);
+        {41}let req: bitstring = aead_dec(k_fast_ae_1,enc_req) in
+        {42}in(c, enc_ekQ: bitstring);
+        {43}let ekQ_1: kem_pk = aead_dec(k_fast_ae_1,enc_ekQ) in
+        {44}new rQ: bitstring;
+        {45}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+        {46}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+        {47}out(c, aead_enc(k_fast_ae_1,ctQ_1));
+        {48}let k_tri_1: symkey = kdf_stage2(k_fast_ae_1,ssQ_1,(t1_1,ekQ_1,ctQ_1)) in
+        {49}in(c, enc_post: bitstring);
+        {50}let post: bitstring = aead_dec(k_tri_1,enc_post) in
+        0
+    ) | (
+        {51}phase 1;
+        {52}out(c, skR_1)
+    )
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {11}out(c, (ekC,ekL));
+    {12}in(c, (ctC: bitstring,ctL: bitstring,sig1: bitstring));
+    {13}let t1: bitstring = (ekC,ekL,ctC,ctL) in
+    {14}let =t1 = checksign(pkR,t1,sig1) in
+    {15}let ssC: kem_ss = decaps(dkC,ctC) in
+    {16}let ssL: kem_ss = decaps(dkL,ctL) in
+    (
+        {17}let k_fast_ae: symkey = kdf_stage1(ssC,ssL,t1) in
+        {18}out(c, aead_enc(k_fast_ae,secret_1rtt_token));
+        {10}let ekQ: kem_pk = kem_pub(dkQ) in
+        {19}out(c, aead_enc(k_fast_ae,ekQ));
+        {20}in(c, enc_ctQ: bitstring);
+        {21}let ctQ: bitstring = aead_dec(k_fast_ae,enc_ctQ) in
+        {22}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+        {23}let k_tri: symkey = kdf_stage2(k_fast_ae,ssQ,(t1,ekQ,ctQ)) in
+        {24}out(c, aead_enc(k_tri,secret_post_update_data))
+    ) | (
+        {25}phase 1;
+        {26}out(c, (dkC,dkL))
+    )
+) | (
+    {27}!
+    {29}in(c, (ekC_1: kem_pk,ekL_1: kem_pk));
+    {30}new rC: bitstring;
+    {31}new rL: bitstring;
+    {28}let skR_1: skey = skR in
+    (
+        {34}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+        {32}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+        {36}let t1_1: bitstring = (ekC_1,ekL_1,ctC_1,ctL_1) in
+        {37}let sig1_1: bitstring = sign(skR_1,t1_1) in
+        {38}out(c, (ctC_1,ctL_1,sig1_1));
+        {40}in(c, enc_req: bitstring);
+        {35}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+        {33}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+        {39}let k_fast_ae_1: symkey = kdf_stage1(ssC_1,ssL_1,t1_1) in
+        {41}let req: bitstring = aead_dec(k_fast_ae_1,enc_req) in
+        {42}in(c, enc_ekQ: bitstring);
+        {43}let ekQ_1: kem_pk = aead_dec(k_fast_ae_1,enc_ekQ) in
+        {44}new rQ: bitstring;
+        {45}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+        {47}out(c, aead_enc(k_fast_ae_1,ctQ_1));
+        {49}in(c, enc_post: bitstring);
+        {46}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+        {48}let k_tri_1: symkey = kdf_stage2(k_fast_ae_1,ssQ_1,(t1_1,ekQ_1,ctQ_1)) in
+        {50}let post: bitstring = aead_dec(k_tri_1,enc_post) in
+        0
+    ) | (
+        {51}phase 1;
+        {52}out(c, skR_1)
+    )
+)
+
+-- Query not attacker_p1(secret_1rtt_token[]) in process 1.
+Translating the process into Horn clauses...
+select attacker(aead_enc(kdf_stage1(encaps_ss(*ekC_2,rC[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),encaps_ss(*ekL_2,rL[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),(*ekC_2,*ekL_2,encaps_ct(*ekC_2,rC[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),encaps_ct(*ekL_2,rL[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]))),ekQ_2))/-5000
+Completing...
+200 rules inserted. Base: 129 rules (48 with conclusion selected). Queue: 45 rules.
+400 rules inserted. Base: 220 rules (57 with conclusion selected). Queue: 92 rules.
+600 rules inserted. Base: 303 rules (58 with conclusion selected). Queue: 92 rules.
+800 rules inserted. Base: 367 rules (61 with conclusion selected). Queue: 39 rules.
+1000 rules inserted. Base: 399 rules (73 with conclusion selected). Queue: 27 rules.
+1200 rules inserted. Base: 461 rules (73 with conclusion selected). Queue: 30 rules.
+Starting query not attacker_p1(secret_1rtt_token[])
+goal reachable: attacker_p1(secret_1rtt_token[])
+
+Derivation:
+Abbreviations:
+dkC_1 = dkC[!1 = @sid]
+dkL_1 = dkL[!1 = @sid]
+rC_1 = rC[ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+rL_1 = rL[ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+rC_2 = rC[ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_2]
+rL_2 = rL[ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_2]
+
+1. The message (kem_pub(dkC_1),kem_pub(dkL_1)) may be sent to the attacker at output {11}.
+attacker((kem_pub(dkC_1),kem_pub(dkL_1))).
+
+2. By 1, the attacker may know (kem_pub(dkC_1),kem_pub(dkL_1)).
+Using the function 2-proj-2-tuple the attacker may obtain kem_pub(dkL_1).
+attacker(kem_pub(dkL_1)).
+
+3. By 1, the attacker may know (kem_pub(dkC_1),kem_pub(dkL_1)).
+Using the function 1-proj-2-tuple the attacker may obtain kem_pub(dkC_1).
+attacker(kem_pub(dkC_1)).
+
+4. By 3, the attacker may know kem_pub(dkC_1).
+By 2, the attacker may know kem_pub(dkL_1).
+Using the function 2-tuple the attacker may obtain (kem_pub(dkC_1),kem_pub(dkL_1)).
+attacker((kem_pub(dkC_1),kem_pub(dkL_1))).
+
+5. The message (kem_pub(dkC_1),kem_pub(dkL_1)) that the attacker may have by 4 may be received at input {29}.
+So the message (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))) may be sent to the attacker at output {38}.
+attacker((encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))))).
+
+6. By 5, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 3-proj-3-tuple the attacker may obtain sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+attacker(sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+
+7. By 5, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 2-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkL_1),rL_1).
+attacker(encaps_ct(kem_pub(dkL_1),rL_1)).
+
+8. By 5, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 1-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkC_1),rC_1).
+attacker(encaps_ct(kem_pub(dkC_1),rC_1)).
+
+9. By 8, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1).
+By 7, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1).
+By 6, the attacker may know sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+Using the function 3-tuple the attacker may obtain (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+attacker((encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))))).
+
+10. The message (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))) that the attacker may have by 9 may be received at input {12}.
+So the message aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[]) may be sent to the attacker at output {18}.
+attacker(aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[])).
+
+11. By 10, the attacker may know aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[]).
+So the attacker may know aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[]) in phase 1.
+attacker_p1(aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[])).
+
+12. By 7, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1).
+So the attacker may know encaps_ct(kem_pub(dkL_1),rL_1) in phase 1.
+attacker_p1(encaps_ct(kem_pub(dkL_1),rL_1)).
+
+13. By 8, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1).
+So the attacker may know encaps_ct(kem_pub(dkC_1),rC_1) in phase 1.
+attacker_p1(encaps_ct(kem_pub(dkC_1),rC_1)).
+
+14. By 2, the attacker may know kem_pub(dkL_1).
+So the attacker may know kem_pub(dkL_1) in phase 1.
+attacker_p1(kem_pub(dkL_1)).
+
+15. By 3, the attacker may know kem_pub(dkC_1).
+So the attacker may know kem_pub(dkC_1) in phase 1.
+attacker_p1(kem_pub(dkC_1)).
+
+16. By 15, the attacker may know kem_pub(dkC_1) in phase 1.
+By 14, the attacker may know kem_pub(dkL_1) in phase 1.
+By 13, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1) in phase 1.
+By 12, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1) in phase 1.
+Using the function 4-tuple the attacker may obtain (kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)) in phase 1.
+attacker_p1((kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+
+17. The message (kem_pub(dkC_1),kem_pub(dkL_1)) that the attacker may have by 4 may be received at input {29}.
+So the message (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))) may be sent to the attacker at output {38}.
+attacker((encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2))))).
+
+18. By 17, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))).
+Using the function 3-proj-3-tuple the attacker may obtain sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2))).
+attacker(sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))).
+
+19. By 17, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))).
+Using the function 2-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkL_1),rL_2).
+attacker(encaps_ct(kem_pub(dkL_1),rL_2)).
+
+20. By 17, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))).
+Using the function 1-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkC_1),rC_2).
+attacker(encaps_ct(kem_pub(dkC_1),rC_2)).
+
+21. By 20, the attacker may know encaps_ct(kem_pub(dkC_1),rC_2).
+By 19, the attacker may know encaps_ct(kem_pub(dkL_1),rL_2).
+By 18, the attacker may know sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2))).
+Using the function 3-tuple the attacker may obtain (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))).
+attacker((encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2))))).
+
+22. The message (encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_2),encaps_ct(kem_pub(dkL_1),rL_2)))) that the attacker may have by 21 may be received at input {12}.
+So the message (dkC_1,dkL_1) may be sent to the attacker in phase 1 at output {26}.
+attacker_p1((dkC_1,dkL_1)).
+
+23. By 22, the attacker may know (dkC_1,dkL_1) in phase 1.
+Using the function 2-proj-2-tuple the attacker may obtain dkL_1 in phase 1.
+attacker_p1(dkL_1).
+
+24. By 23, the attacker may know dkL_1 in phase 1.
+By 12, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1) in phase 1.
+Using the function decaps the attacker may obtain encaps_ss(kem_pub(dkL_1),rL_1) in phase 1.
+attacker_p1(encaps_ss(kem_pub(dkL_1),rL_1)).
+
+25. By 22, the attacker may know (dkC_1,dkL_1) in phase 1.
+Using the function 1-proj-2-tuple the attacker may obtain dkC_1 in phase 1.
+attacker_p1(dkC_1).
+
+26. By 25, the attacker may know dkC_1 in phase 1.
+By 13, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1) in phase 1.
+Using the function decaps the attacker may obtain encaps_ss(kem_pub(dkC_1),rC_1) in phase 1.
+attacker_p1(encaps_ss(kem_pub(dkC_1),rC_1)).
+
+27. By 26, the attacker may know encaps_ss(kem_pub(dkC_1),rC_1) in phase 1.
+By 24, the attacker may know encaps_ss(kem_pub(dkL_1),rL_1) in phase 1.
+By 16, the attacker may know (kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)) in phase 1.
+Using the function kdf_stage1 the attacker may obtain kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))) in phase 1.
+attacker_p1(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+
+28. By 27, the attacker may know kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))) in phase 1.
+By 11, the attacker may know aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),secret_1rtt_token[]) in phase 1.
+Using the function aead_dec the attacker may obtain secret_1rtt_token[] in phase 1.
+attacker_p1(secret_1rtt_token[]).
+
+29. By 28, attacker_p1(secret_1rtt_token[]).
+The goal is reached, represented in the following fact:
+attacker_p1(secret_1rtt_token[]).
+
+
+Unified @sid_1 with @sid_2
+The clause after UnifyDerivationPrecise is
+attacker_p1(secret_1rtt_token[])
+This clause still contradicts the query.
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skR: skey creating skR_2 at {1}
+
+out(c, ~M) with ~M = pk(skR_2) at {3}
+
+new dkC: kem_sk creating dkC_2 at {5} in copy a
+
+new dkL: kem_sk creating dkL_2 at {6} in copy a
+
+new dkQ: kem_sk creating dkQ_1 at {7} in copy a
+
+out(c, (~M_1,~M_2)) with ~M_1 = kem_pub(dkC_2), ~M_2 = kem_pub(dkL_2) at {11} in copy a
+
+in(c, (~M_1,~M_2)) with ~M_1 = kem_pub(dkC_2), ~M_2 = kem_pub(dkL_2) at {29} in copy a_1
+
+new rC: bitstring creating rC_3 at {30} in copy a_1
+
+new rL: bitstring creating rL_3 at {31} in copy a_1
+
+out(c, (~M_3,~M_4,~M_5)) with ~M_3 = encaps_ct(kem_pub(dkC_2),rC_3), ~M_4 = encaps_ct(kem_pub(dkL_2),rL_3), ~M_5 = sign(skR_2,(kem_pub(dkC_2),kem_pub(dkL_2),encaps_ct(kem_pub(dkC_2),rC_3),encaps_ct(kem_pub(dkL_2),rL_3))) at {38} in copy a_1
+
+in(c, (~M_3,~M_4,~M_5)) with ~M_3 = encaps_ct(kem_pub(dkC_2),rC_3), ~M_4 = encaps_ct(kem_pub(dkL_2),rL_3), ~M_5 = sign(skR_2,(kem_pub(dkC_2),kem_pub(dkL_2),encaps_ct(kem_pub(dkC_2),rC_3),encaps_ct(kem_pub(dkL_2),rL_3))) at {12} in copy a
+
+out(c, ~M_6) with ~M_6 = aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_2),rC_3),encaps_ss(kem_pub(dkL_2),rL_3),(kem_pub(dkC_2),kem_pub(dkL_2),encaps_ct(kem_pub(dkC_2),rC_3),encaps_ct(kem_pub(dkL_2),rL_3))),secret_1rtt_token) at {18} in copy a
+
+out(c, ~M_7) with ~M_7 = aead_enc(kdf_stage1(encaps_ss(kem_pub(dkC_2),rC_3),encaps_ss(kem_pub(dkL_2),rL_3),(kem_pub(dkC_2),kem_pub(dkL_2),encaps_ct(kem_pub(dkC_2),rC_3),encaps_ct(kem_pub(dkL_2),rL_3))),kem_pub(dkQ_1)) at {19} in copy a
+
+out(c, ~M_8) with ~M_8 = skR_2 at {52} in copy a_1
+
+out(c, (~M_9,~M_10)) with ~M_9 = dkC_2, ~M_10 = dkL_2 at {26} in copy a
+
+The attacker has the message aead_dec(kdf_stage1(decaps(~M_9,~M_3),decaps(~M_10,~M_4),(~M_1,~M_2,~M_3,~M_4)),~M_6) = secret_1rtt_token in phase 1.
+A trace has been found.
+RESULT not attacker_p1(secret_1rtt_token[]) is false.
+-- Query not attacker_p1(secret_post_update_data[]) in process 1.
+Translating the process into Horn clauses...
+select attacker(aead_enc(kdf_stage1(encaps_ss(*ekC_2,rC[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),encaps_ss(*ekL_2,rL[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),(*ekC_2,*ekL_2,encaps_ct(*ekC_2,rC[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]),encaps_ct(*ekL_2,rL[ekL_1 = *ekL_2,ekC_1 = *ekC_2,!1 = *@sid]))),ekQ_2))/-5000
+Completing...
+200 rules inserted. Base: 129 rules (48 with conclusion selected). Queue: 45 rules.
+400 rules inserted. Base: 220 rules (57 with conclusion selected). Queue: 92 rules.
+600 rules inserted. Base: 303 rules (58 with conclusion selected). Queue: 92 rules.
+800 rules inserted. Base: 367 rules (61 with conclusion selected). Queue: 39 rules.
+1000 rules inserted. Base: 399 rules (73 with conclusion selected). Queue: 27 rules.
+1200 rules inserted. Base: 461 rules (73 with conclusion selected). Queue: 30 rules.
+Starting query not attacker_p1(secret_post_update_data[])
+RESULT not attacker_p1(secret_post_update_data[]) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_p1(secret_1rtt_token[]) is false.
+
+Query not attacker_p1(secret_post_update_data[]) is true.
+
+--------------------------------------------------------------
+
+>>> MODEL: model2_unbound_stage2_mitm.pv <<<
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {10}let ekQ: kem_pk = kem_pub(dkQ) in
+    {11}let cekQ: bitstring = hash(ekQ) in
+    {12}out(c, (dkC,dkL));
+    {13}out(c, (ekC,ekL,cekQ,ekQ));
+    {14}in(c, (ctC: bitstring,ctL: bitstring,sig1: bitstring));
+    {15}let t1: bitstring = (ekC,ekL,cekQ,ctC,ctL) in
+    {16}let =t1 = checksign(pkR,t1,sig1) in
+    {17}let ssC: kem_ss = decaps(dkC,ctC) in
+    {18}let ssL: kem_ss = decaps(dkL,ctL) in
+    {19}let k_hs: symkey = kdf_hs(ssC,ssL,t1) in
+    {20}in(c, enc_ctQ: bitstring);
+    {21}let ctQ: bitstring = aead_dec(k_hs,enc_ctQ) in
+    {22}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+    {23}let k_tri: symkey = kdf_tri(ssC,ssL,ssQ,(t1,ctQ)) in
+    {24}event ClientAcceptTri(pkR,ekQ,ctQ,k_tri)
+) | (
+    {25}!
+    {26}let skR_1: skey = skR in
+    {27}let pkR_1: pkey = pk(skR_1) in
+    {28}in(c, (ekC_1: kem_pk,ekL_1: kem_pk,cekQ_1: bitstring,ekQ_1: kem_pk));
+    {29}if (hash(ekQ_1) = cekQ_1) then
+    {30}new rC: bitstring;
+    {31}new rL: bitstring;
+    {32}new rQ: bitstring;
+    {33}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+    {34}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+    {35}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+    {36}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+    {37}let t1_1: bitstring = (ekC_1,ekL_1,cekQ_1,ctC_1,ctL_1) in
+    {38}let sig1_1: bitstring = sign(skR_1,t1_1) in
+    {39}out(c, (ctC_1,ctL_1,sig1_1));
+    {40}let k_hs_1: symkey = kdf_hs(ssC_1,ssL_1,t1_1) in
+    {41}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+    {42}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+    {43}let k_tri_1: symkey = kdf_tri(ssC_1,ssL_1,ssQ_1,(t1_1,ctQ_1)) in
+    {44}event ServerDeriveTri(pkR_1,ekQ_1,ctQ_1,k_tri_1);
+    {45}out(c, aead_enc(k_hs_1,ctQ_1))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {12}out(c, (dkC,dkL));
+    {10}let ekQ: kem_pk = kem_pub(dkQ) in
+    {11}let cekQ: bitstring = hash(ekQ) in
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {13}out(c, (ekC,ekL,cekQ,ekQ));
+    {14}in(c, (ctC: bitstring,ctL: bitstring,sig1: bitstring));
+    {15}let t1: bitstring = (ekC,ekL,cekQ,ctC,ctL) in
+    {16}let =t1 = checksign(pkR,t1,sig1) in
+    {17}let ssC: kem_ss = decaps(dkC,ctC) in
+    {18}let ssL: kem_ss = decaps(dkL,ctL) in
+    {20}in(c, enc_ctQ: bitstring);
+    {19}let k_hs: symkey = kdf_hs(ssC,ssL,t1) in
+    {21}let ctQ: bitstring = aead_dec(k_hs,enc_ctQ) in
+    {22}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+    {23}let k_tri: symkey = kdf_tri(ssC,ssL,ssQ,(t1,ctQ)) in
+    {24}event ClientAcceptTri(pkR,ekQ,ctQ,k_tri)
+) | (
+    {25}!
+    {28}in(c, (ekC_1: kem_pk,ekL_1: kem_pk,cekQ_1: bitstring,ekQ_1: kem_pk));
+    {29}if (hash(ekQ_1) = cekQ_1) then
+    {30}new rC: bitstring;
+    {31}new rL: bitstring;
+    {32}new rQ: bitstring;
+    {35}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+    {33}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+    {37}let t1_1: bitstring = (ekC_1,ekL_1,cekQ_1,ctC_1,ctL_1) in
+    {26}let skR_1: skey = skR in
+    {38}let sig1_1: bitstring = sign(skR_1,t1_1) in
+    {39}out(c, (ctC_1,ctL_1,sig1_1));
+    {42}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+    {41}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+    {36}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+    {34}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+    {43}let k_tri_1: symkey = kdf_tri(ssC_1,ssL_1,ssQ_1,(t1_1,ctQ_1)) in
+    {27}let pkR_1: pkey = pk(skR_1) in
+    {44}event ServerDeriveTri(pkR_1,ekQ_1,ctQ_1,k_tri_1);
+    {40}let k_hs_1: symkey = kdf_hs(ssC_1,ssL_1,t1_1) in
+    {45}out(c, aead_enc(k_hs_1,ctQ_1))
+)
+
+-- Query inj-event(ClientAcceptTri(pkR_2,ekQ_2,ctQ_2,k)) ==> inj-event(ServerDeriveTri(pkR_2,ekQ_2,ctQ_2,k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 82 rules (33 with conclusion selected). Queue: 32 rules.
+400 rules inserted. Base: 155 rules (40 with conclusion selected). Queue: 29 rules.
+Starting query inj-event(ClientAcceptTri(pkR_2,ekQ_2,ctQ_2,k)) ==> inj-event(ServerDeriveTri(pkR_2,ekQ_2,ctQ_2,k))
+goal reachable: attacker(r) -> inj-event(ClientAcceptTri(pk(skR[]),kem_pub(dkQ_1),encaps_ct(kem_pub(dkQ_1),r),kdf_tri(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),encaps_ss(kem_pub(dkQ_1),r),((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)),encaps_ct(kem_pub(dkQ_1),r)))),@occ24_1)
+Abbreviations:
+dkQ_1 = dkQ[!1 = @sid]
+dkC_1 = dkC[!1 = @sid]
+dkL_1 = dkL[!1 = @sid]
+rC_1 = rC[ekQ_1 = kem_pub(dkQ_1),cekQ_1 = hash(kem_pub(dkQ_1)),ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+rL_1 = rL[ekQ_1 = kem_pub(dkQ_1),cekQ_1 = hash(kem_pub(dkQ_1)),ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+@occ24_1 = @occ24[enc_ctQ = aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),encaps_ct(kem_pub(dkQ_1),r)),sig1 = sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),ctL = encaps_ct(kem_pub(dkL_1),rL_1),ctC = encaps_ct(kem_pub(dkC_1),rC_1),!1 = @sid]
+
+Derivation:
+Abbreviations:
+dkQ_1 = dkQ[!1 = @sid]
+dkC_1 = dkC[!1 = @sid]
+dkL_1 = dkL[!1 = @sid]
+rC_1 = rC[ekQ_1 = kem_pub(dkQ_1),cekQ_1 = hash(kem_pub(dkQ_1)),ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+rL_1 = rL[ekQ_1 = kem_pub(dkQ_1),cekQ_1 = hash(kem_pub(dkQ_1)),ekL_1 = kem_pub(dkL_1),ekC_1 = kem_pub(dkC_1),!1 = @sid_1]
+@occ24_1 = @occ24[enc_ctQ = aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),encaps_ct(kem_pub(dkQ_1),r)),sig1 = sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),ctL = encaps_ct(kem_pub(dkL_1),rL_1),ctC = encaps_ct(kem_pub(dkC_1),rC_1),!1 = @sid]
+
+1. The message (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1)) may be sent to the attacker at output {13}.
+attacker((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1))).
+
+2. By 1, the attacker may know (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1)).
+Using the function 4-proj-4-tuple the attacker may obtain kem_pub(dkQ_1).
+attacker(kem_pub(dkQ_1)).
+
+3. By 2, the attacker may know kem_pub(dkQ_1).
+Using the function hash the attacker may obtain hash(kem_pub(dkQ_1)).
+attacker(hash(kem_pub(dkQ_1))).
+
+4. The message (dkC_1,dkL_1) may be sent to the attacker at output {12}.
+attacker((dkC_1,dkL_1)).
+
+5. By 4, the attacker may know (dkC_1,dkL_1).
+Using the function 2-proj-2-tuple the attacker may obtain dkL_1.
+attacker(dkL_1).
+
+6. By 5, the attacker may know dkL_1.
+Using the function kem_pub the attacker may obtain kem_pub(dkL_1).
+attacker(kem_pub(dkL_1)).
+
+7. By 4, the attacker may know (dkC_1,dkL_1).
+Using the function 1-proj-2-tuple the attacker may obtain dkC_1.
+attacker(dkC_1).
+
+8. By 7, the attacker may know dkC_1.
+Using the function kem_pub the attacker may obtain kem_pub(dkC_1).
+attacker(kem_pub(dkC_1)).
+
+9. By 8, the attacker may know kem_pub(dkC_1).
+By 6, the attacker may know kem_pub(dkL_1).
+By 3, the attacker may know hash(kem_pub(dkQ_1)).
+By 2, the attacker may know kem_pub(dkQ_1).
+Using the function 4-tuple the attacker may obtain (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1)).
+attacker((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1))).
+
+10. The message (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),kem_pub(dkQ_1)) that the attacker may have by 9 may be received at input {28}.
+So the message (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))) may be sent to the attacker at output {39}.
+attacker((encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))))).
+
+11. By 10, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 3-proj-3-tuple the attacker may obtain sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+attacker(sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+
+12. By 10, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 2-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkL_1),rL_1).
+attacker(encaps_ct(kem_pub(dkL_1),rL_1)).
+
+13. By 10, the attacker may know (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+Using the function 1-proj-3-tuple the attacker may obtain encaps_ct(kem_pub(dkC_1),rC_1).
+attacker(encaps_ct(kem_pub(dkC_1),rC_1)).
+
+14. By 13, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1).
+By 12, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1).
+By 11, the attacker may know sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+Using the function 3-tuple the attacker may obtain (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+attacker((encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))))).
+
+15. We assume as hypothesis that
+attacker(r).
+
+16. By 2, the attacker may know kem_pub(dkQ_1).
+By 15, the attacker may know r.
+Using the function encaps_ct the attacker may obtain encaps_ct(kem_pub(dkQ_1),r).
+attacker(encaps_ct(kem_pub(dkQ_1),r)).
+
+17. By 8, the attacker may know kem_pub(dkC_1).
+By 6, the attacker may know kem_pub(dkL_1).
+By 3, the attacker may know hash(kem_pub(dkQ_1)).
+By 13, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1).
+By 12, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1).
+Using the function 5-tuple the attacker may obtain (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)).
+attacker((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+
+18. By 5, the attacker may know dkL_1.
+By 12, the attacker may know encaps_ct(kem_pub(dkL_1),rL_1).
+Using the function decaps the attacker may obtain encaps_ss(kem_pub(dkL_1),rL_1).
+attacker(encaps_ss(kem_pub(dkL_1),rL_1)).
+
+19. By 7, the attacker may know dkC_1.
+By 13, the attacker may know encaps_ct(kem_pub(dkC_1),rC_1).
+Using the function decaps the attacker may obtain encaps_ss(kem_pub(dkC_1),rC_1).
+attacker(encaps_ss(kem_pub(dkC_1),rC_1)).
+
+20. By 19, the attacker may know encaps_ss(kem_pub(dkC_1),rC_1).
+By 18, the attacker may know encaps_ss(kem_pub(dkL_1),rL_1).
+By 17, the attacker may know (kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)).
+Using the function kdf_hs the attacker may obtain kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+attacker(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))).
+
+21. By 20, the attacker may know kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))).
+By 16, the attacker may know encaps_ct(kem_pub(dkQ_1),r).
+Using the function aead_enc the attacker may obtain aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),encaps_ct(kem_pub(dkQ_1),r)).
+attacker(aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),encaps_ct(kem_pub(dkQ_1),r))).
+
+22. The message (encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1),sign(skR[],(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)))) that the attacker may have by 14 may be received at input {14}.
+The message aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),(kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1))),encaps_ct(kem_pub(dkQ_1),r)) that the attacker may have by 21 may be received at input {20}.
+So event ClientAcceptTri(pk(skR[]),kem_pub(dkQ_1),encaps_ct(kem_pub(dkQ_1),r),kdf_tri(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),encaps_ss(kem_pub(dkQ_1),r),((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)),encaps_ct(kem_pub(dkQ_1),r)))) may be executed at {24} in session @sid.
+inj-event(ClientAcceptTri(pk(skR[]),kem_pub(dkQ_1),encaps_ct(kem_pub(dkQ_1),r),kdf_tri(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),encaps_ss(kem_pub(dkQ_1),r),((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)),encaps_ct(kem_pub(dkQ_1),r)))),@occ24_1).
+
+23. By 22, inj-event(ClientAcceptTri(pk(skR[]),kem_pub(dkQ_1),encaps_ct(kem_pub(dkQ_1),r),kdf_tri(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),encaps_ss(kem_pub(dkQ_1),r),((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)),encaps_ct(kem_pub(dkQ_1),r)))),@occ24_1).
+The goal is reached, represented in the following fact:
+inj-event(ClientAcceptTri(pk(skR[]),kem_pub(dkQ_1),encaps_ct(kem_pub(dkQ_1),r),kdf_tri(encaps_ss(kem_pub(dkC_1),rC_1),encaps_ss(kem_pub(dkL_1),rL_1),encaps_ss(kem_pub(dkQ_1),r),((kem_pub(dkC_1),kem_pub(dkL_1),hash(kem_pub(dkQ_1)),encaps_ct(kem_pub(dkC_1),rC_1),encaps_ct(kem_pub(dkL_1),rL_1)),encaps_ct(kem_pub(dkQ_1),r)))),@occ24_1).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skR: skey creating skR_2 at {1}
+
+out(c, ~M) with ~M = pk(skR_2) at {3}
+
+new dkC: kem_sk creating dkC_2 at {5} in copy a
+
+new dkL: kem_sk creating dkL_2 at {6} in copy a
+
+new dkQ: kem_sk creating dkQ_2 at {7} in copy a
+
+out(c, (~M_1,~M_2)) with ~M_1 = dkC_2, ~M_2 = dkL_2 at {12} in copy a
+
+out(c, (~M_3,~M_4,~M_5,~M_6)) with ~M_3 = kem_pub(dkC_2), ~M_4 = kem_pub(dkL_2), ~M_5 = hash(kem_pub(dkQ_2)), ~M_6 = kem_pub(dkQ_2) at {13} in copy a
+
+in(c, (kem_pub(~M_1),kem_pub(~M_2),~M_5,~M_6)) with kem_pub(~M_1) = kem_pub(dkC_2), kem_pub(~M_2) = kem_pub(dkL_2), ~M_5 = hash(kem_pub(dkQ_2)), ~M_6 = kem_pub(dkQ_2) at {28} in copy a_1
+
+new rC: bitstring creating rC_2 at {30} in copy a_1
+
+new rL: bitstring creating rL_2 at {31} in copy a_1
+
+new rQ: bitstring creating rQ_1 at {32} in copy a_1
+
+out(c, (~M_7,~M_8,~M_9)) with ~M_7 = encaps_ct(kem_pub(dkC_2),rC_2), ~M_8 = encaps_ct(kem_pub(dkL_2),rL_2), ~M_9 = sign(skR_2,(kem_pub(dkC_2),kem_pub(dkL_2),hash(kem_pub(dkQ_2)),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2))) at {39} in copy a_1
+
+in(c, (~M_7,~M_8,~M_9)) with ~M_7 = encaps_ct(kem_pub(dkC_2),rC_2), ~M_8 = encaps_ct(kem_pub(dkL_2),rL_2), ~M_9 = sign(skR_2,(kem_pub(dkC_2),kem_pub(dkL_2),hash(kem_pub(dkQ_2)),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2))) at {14} in copy a
+
+in(c, aead_enc(kdf_hs(decaps(~M_1,~M_7),decaps(~M_2,~M_8),(kem_pub(~M_1),kem_pub(~M_2),~M_5,~M_7,~M_8)),encaps_ct(~M_6,a_2))) with aead_enc(kdf_hs(decaps(~M_1,~M_7),decaps(~M_2,~M_8),(kem_pub(~M_1),kem_pub(~M_2),~M_5,~M_7,~M_8)),encaps_ct(~M_6,a_2)) = aead_enc(kdf_hs(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),(kem_pub(dkC_2),kem_pub(dkL_2),hash(kem_pub(dkQ_2)),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2))),encaps_ct(kem_pub(dkQ_2),a_2)) at {20} in copy a
+
+event ClientAcceptTri(pk(skR_2),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),a_2),kdf_tri(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),encaps_ss(kem_pub(dkQ_2),a_2),((kem_pub(dkC_2),kem_pub(dkL_2),hash(kem_pub(dkQ_2)),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2)),encaps_ct(kem_pub(dkQ_2),a_2)))) at {24} in copy a (goal)
+
+The event ClientAcceptTri(pk(skR_2),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),a_2),kdf_tri(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),encaps_ss(kem_pub(dkQ_2),a_2),((kem_pub(dkC_2),kem_pub(dkL_2),hash(kem_pub(dkQ_2)),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2)),encaps_ct(kem_pub(dkQ_2),a_2)))) is executed at {24} in copy a.
+A trace has been found.
+RESULT inj-event(ClientAcceptTri(pkR_2,ekQ_2,ctQ_2,k)) ==> inj-event(ServerDeriveTri(pkR_2,ekQ_2,ctQ_2,k)) is false.
+RESULT (even event(ClientAcceptTri(pkR_2,ekQ_2,ctQ_2,k)) ==> event(ServerDeriveTri(pkR_2,ekQ_2,ctQ_2,k)) is false.)
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(ClientAcceptTri(pkR_2,ekQ_2,ctQ_2,k)) ==> inj-event(ServerDeriveTri(pkR_2,ekQ_2,ctQ_2,k)) is false.
+
+--------------------------------------------------------------
+
+>>> MODEL: model3a_tarke_hndl_fs_pcs.pv <<<
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+(
+    {3}let skR_1: skey = skR in
+    {4}new dkC: kem_sk;
+    {5}new dkL: kem_sk;
+    {6}new dkQ: kem_sk;
+    {7}let ekC: kem_pk = kem_pub(dkC) in
+    {8}let ekL: kem_pk = kem_pub(dkL) in
+    {9}let ekQ: kem_pk = kem_pub(dkQ) in
+    {10}let cekQ: bitstring = hash(pk2bs(ekQ)) in
+    {11}new rC: bitstring;
+    {12}new rL: bitstring;
+    {13}new rQ: bitstring;
+    {14}let ctC: bitstring = encaps_ct(ekC,rC) in
+    {15}let ssC: kem_ss = encaps_ss(ekC,rC) in
+    {16}let ctL: bitstring = encaps_ct(ekL,rL) in
+    {17}let ssL: kem_ss = encaps_ss(ekL,rL) in
+    {18}let ctQ: bitstring = encaps_ct(ekQ,rQ) in
+    {19}let ssQ: kem_ss = encaps_ss(ekQ,rQ) in
+    {20}let cctQ: bitstring = hash(ctQ) in
+    {21}let t1: bitstring = (ekC,ekL,ctC,ctL) in
+    {22}let sig1: bitstring = sign(skR_1,(t1,cekQ,cctQ)) in
+    {23}let prk_fast: prk_t = dual_prf_fast(ssC,ssL,t1) in
+    {24}let k_ae: symkey = derive_ae(prk_fast) in
+    {25}let k_hs: symkey = derive_hs(prk_fast) in
+    {26}let k_chain: chain_t = derive_chain(prk_fast) in
+    {27}new k_pkg: symkey;
+    {28}let y1: bitstring = stream_mask(k_pkg,secret_1rtt_hndl) in
+    {29}let h_ell: bitstring = hash(y1) in
+    {30}let t2: bitstring = (t1,sig1,ctQ) in
+    {31}let prk_tri: prk_t = dual_prf_tri(k_chain,ssQ,t2) in
+    {32}let k_seal_enc: symkey = derive_seal_enc(prk_tri) in
+    {33}let k_seal_mac: symkey = derive_seal_mac(prk_tri) in
+    {34}let c_body: bitstring = ctr_seal(k_seal_enc,xor_key(k_pkg,h_ell)) in
+    {35}let t_cmt: bitstring = hmac(k_seal_mac,(h_ell,c_body)) in
+    {36}out(c, (ekC,ekL,ekQ));
+    {37}out(c, (ctC,ctL,sig1));
+    {38}out(c, aead_enc(k_ae,y1));
+    {39}out(c, aead_enc(k_hs,ctQ));
+    {40}out(c, (c_body,t_cmt));
+    {41}let e0: epoch0 = derive_e0(prk_tri) in
+    {42}new dkC1: kem_sk;
+    {43}new dkL1: kem_sk;
+    {44}new rC1: bitstring;
+    {45}new rL1: bitstring;
+    {46}let ekC1: kem_pk = kem_pub(dkC1) in
+    {47}let ekL1: kem_pk = kem_pub(dkL1) in
+    {48}let ctC1: bitstring = encaps_ct(ekC1,rC1) in
+    {49}let ssC1: kem_ss = encaps_ss(ekC1,rC1) in
+    {50}let ctL1: bitstring = encaps_ct(ekL1,rL1) in
+    {51}let ssL1: kem_ss = encaps_ss(ekL1,rL1) in
+    {52}let tw1: bitstring = (ekC1,ekL1,ctC1,ctL1) in
+    {53}let prk_w1: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC1,ssL1,tw1)),ratchet_psk0(e0),tw1) in
+    {54}let kw1: symkey = derive_ktri(prk_w1) in
+    {55}let e1: epoch1 = ratchet_advance1(e0,prk_w1,tw1) in
+    {56}new tw2: bitstring;
+    {57}let e2: epoch2 = ratchet_advance2(e1,prk_w1,tw2) in
+    {58}out(c, (tw1,aead_enc(kw1,secret_warm_epoch1_fs)));
+    {59}out(c, (dkC,dkL));
+    {60}out(c, (dkC1,dkL1));
+    {61}out(c, (skR_1,e2))
+) | (
+    {62}let skR_2: skey = skR in
+    {63}new dkC_1: kem_sk;
+    {64}new dkL_1: kem_sk;
+    {65}new dkQ_1: kem_sk;
+    {66}let ekC_1: kem_pk = kem_pub(dkC_1) in
+    {67}let ekL_1: kem_pk = kem_pub(dkL_1) in
+    {68}let ekQ_1: kem_pk = kem_pub(dkQ_1) in
+    {69}new rC_1: bitstring;
+    {70}new rL_1: bitstring;
+    {71}new rQ_1: bitstring;
+    {72}let ctC_1: bitstring = encaps_ct(ekC_1,rC_1) in
+    {73}let ssC_1: kem_ss = encaps_ss(ekC_1,rC_1) in
+    {74}let ctL_1: bitstring = encaps_ct(ekL_1,rL_1) in
+    {75}let ssL_1: kem_ss = encaps_ss(ekL_1,rL_1) in
+    {76}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ_1) in
+    {77}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ_1) in
+    {78}let t1_1: bitstring = (ekC_1,ekL_1,ctC_1,ctL_1) in
+    {79}let prk_tri_1: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC_1,ssL_1,t1_1)),ssQ_1,(t1_1,ctQ_1)) in
+    {80}out(c, (t1_1,ekQ_1,ctQ_1));
+    {81}out(c, aead_enc(derive_ktri(prk_tri_1),secret_lattice_guarded));
+    {82}let e0_leaked: epoch0 = derive_e0(prk_tri_1) in
+    {83}out(c, e0_leaked);
+    {84}new dkC_p: kem_sk;
+    {85}new dkL_p: kem_sk;
+    {86}new rC_p: bitstring;
+    {87}new rL_p: bitstring;
+    {88}let ctC_p: bitstring = encaps_ct(kem_pub(dkC_p),rC_p) in
+    {89}let ssC_p: kem_ss = encaps_ss(kem_pub(dkC_p),rC_p) in
+    {90}let ctL_p: bitstring = encaps_ct(kem_pub(dkL_p),rL_p) in
+    {91}let ssL_p: kem_ss = encaps_ss(kem_pub(dkL_p),rL_p) in
+    {92}let tw_p: bitstring = (kem_pub(dkC_p),kem_pub(dkL_p),ctC_p,ctL_p) in
+    {93}let prk_heal: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC_p,ssL_p,tw_p)),ratchet_psk0(e0_leaked),tw_p) in
+    {94}out(c, (dkC_p,tw_p));
+    {95}out(c, aead_enc(derive_ktri(prk_heal),secret_warm_healed_pcs));
+    {96}out(c, (dkC_1,dkQ_1))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+(
+    {4}new dkC: kem_sk;
+    {5}new dkL: kem_sk;
+    {6}new dkQ: kem_sk;
+    {11}new rC: bitstring;
+    {12}new rL: bitstring;
+    {13}new rQ: bitstring;
+    {27}new k_pkg: symkey;
+    {9}let ekQ: kem_pk = kem_pub(dkQ) in
+    {8}let ekL: kem_pk = kem_pub(dkL) in
+    {7}let ekC: kem_pk = kem_pub(dkC) in
+    {36}out(c, (ekC,ekL,ekQ));
+    {16}let ctL: bitstring = encaps_ct(ekL,rL) in
+    {14}let ctC: bitstring = encaps_ct(ekC,rC) in
+    {21}let t1: bitstring = (ekC,ekL,ctC,ctL) in
+    {18}let ctQ: bitstring = encaps_ct(ekQ,rQ) in
+    {20}let cctQ: bitstring = hash(ctQ) in
+    {10}let cekQ: bitstring = hash(pk2bs(ekQ)) in
+    {3}let skR_1: skey = skR in
+    {22}let sig1: bitstring = sign(skR_1,(t1,cekQ,cctQ)) in
+    {37}out(c, (ctC,ctL,sig1));
+    {28}let y1: bitstring = stream_mask(k_pkg,secret_1rtt_hndl) in
+    {17}let ssL: kem_ss = encaps_ss(ekL,rL) in
+    {15}let ssC: kem_ss = encaps_ss(ekC,rC) in
+    {23}let prk_fast: prk_t = dual_prf_fast(ssC,ssL,t1) in
+    {24}let k_ae: symkey = derive_ae(prk_fast) in
+    {38}out(c, aead_enc(k_ae,y1));
+    {25}let k_hs: symkey = derive_hs(prk_fast) in
+    {39}out(c, aead_enc(k_hs,ctQ));
+    {30}let t2: bitstring = (t1,sig1,ctQ) in
+    {26}let k_chain: chain_t = derive_chain(prk_fast) in
+    {19}let ssQ: kem_ss = encaps_ss(ekQ,rQ) in
+    {31}let prk_tri: prk_t = dual_prf_tri(k_chain,ssQ,t2) in
+    {32}let k_seal_enc: symkey = derive_seal_enc(prk_tri) in
+    {29}let h_ell: bitstring = hash(y1) in
+    {34}let c_body: bitstring = ctr_seal(k_seal_enc,xor_key(k_pkg,h_ell)) in
+    {33}let k_seal_mac: symkey = derive_seal_mac(prk_tri) in
+    {35}let t_cmt: bitstring = hmac(k_seal_mac,(h_ell,c_body)) in
+    {40}out(c, (c_body,t_cmt));
+    {42}new dkC1: kem_sk;
+    {43}new dkL1: kem_sk;
+    {44}new rC1: bitstring;
+    {45}new rL1: bitstring;
+    {56}new tw2: bitstring;
+    {47}let ekL1: kem_pk = kem_pub(dkL1) in
+    {50}let ctL1: bitstring = encaps_ct(ekL1,rL1) in
+    {46}let ekC1: kem_pk = kem_pub(dkC1) in
+    {48}let ctC1: bitstring = encaps_ct(ekC1,rC1) in
+    {52}let tw1: bitstring = (ekC1,ekL1,ctC1,ctL1) in
+    {51}let ssL1: kem_ss = encaps_ss(ekL1,rL1) in
+    {49}let ssC1: kem_ss = encaps_ss(ekC1,rC1) in
+    {41}let e0: epoch0 = derive_e0(prk_tri) in
+    {53}let prk_w1: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC1,ssL1,tw1)),ratchet_psk0(e0),tw1) in
+    {54}let kw1: symkey = derive_ktri(prk_w1) in
+    {58}out(c, (tw1,aead_enc(kw1,secret_warm_epoch1_fs)));
+    {59}out(c, (dkC,dkL));
+    {60}out(c, (dkC1,dkL1));
+    {55}let e1: epoch1 = ratchet_advance1(e0,prk_w1,tw1) in
+    {57}let e2: epoch2 = ratchet_advance2(e1,prk_w1,tw2) in
+    {61}out(c, (skR_1,e2))
+) | (
+    {63}new dkC_1: kem_sk;
+    {64}new dkL_1: kem_sk;
+    {65}new dkQ_1: kem_sk;
+    {69}new rC_1: bitstring;
+    {70}new rL_1: bitstring;
+    {71}new rQ_1: bitstring;
+    {67}let ekL_1: kem_pk = kem_pub(dkL_1) in
+    {74}let ctL_1: bitstring = encaps_ct(ekL_1,rL_1) in
+    {66}let ekC_1: kem_pk = kem_pub(dkC_1) in
+    {72}let ctC_1: bitstring = encaps_ct(ekC_1,rC_1) in
+    {78}let t1_1: bitstring = (ekC_1,ekL_1,ctC_1,ctL_1) in
+    {68}let ekQ_1: kem_pk = kem_pub(dkQ_1) in
+    {76}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ_1) in
+    {80}out(c, (t1_1,ekQ_1,ctQ_1));
+    {77}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ_1) in
+    {75}let ssL_1: kem_ss = encaps_ss(ekL_1,rL_1) in
+    {73}let ssC_1: kem_ss = encaps_ss(ekC_1,rC_1) in
+    {79}let prk_tri_1: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC_1,ssL_1,t1_1)),ssQ_1,(t1_1,ctQ_1)) in
+    {81}out(c, aead_enc(derive_ktri(prk_tri_1),secret_lattice_guarded));
+    {82}let e0_leaked: epoch0 = derive_e0(prk_tri_1) in
+    {83}out(c, e0_leaked);
+    {84}new dkC_p: kem_sk;
+    {85}new dkL_p: kem_sk;
+    {86}new rC_p: bitstring;
+    {87}new rL_p: bitstring;
+    {90}let ctL_p: bitstring = encaps_ct(kem_pub(dkL_p),rL_p) in
+    {88}let ctC_p: bitstring = encaps_ct(kem_pub(dkC_p),rC_p) in
+    {92}let tw_p: bitstring = (kem_pub(dkC_p),kem_pub(dkL_p),ctC_p,ctL_p) in
+    {94}out(c, (dkC_p,tw_p));
+    {91}let ssL_p: kem_ss = encaps_ss(kem_pub(dkL_p),rL_p) in
+    {89}let ssC_p: kem_ss = encaps_ss(kem_pub(dkC_p),rC_p) in
+    {93}let prk_heal: prk_t = dual_prf_tri(derive_chain(dual_prf_fast(ssC_p,ssL_p,tw_p)),ratchet_psk0(e0_leaked),tw_p) in
+    {95}out(c, aead_enc(derive_ktri(prk_heal),secret_warm_healed_pcs));
+    {96}out(c, (dkC_1,dkQ_1))
+)
+
+-- Query not attacker_bitstring(secret_1rtt_hndl[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 195 rules (141 with conclusion selected). Queue: 15 rules.
+Starting query not attacker_bitstring(secret_1rtt_hndl[])
+RESULT not attacker_bitstring(secret_1rtt_hndl[]) is true.
+-- Query not attacker_bitstring(secret_lattice_guarded[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 195 rules (141 with conclusion selected). Queue: 15 rules.
+Starting query not attacker_bitstring(secret_lattice_guarded[])
+RESULT not attacker_bitstring(secret_lattice_guarded[]) is true.
+-- Query not attacker_bitstring(secret_warm_epoch1_fs[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 195 rules (141 with conclusion selected). Queue: 15 rules.
+Starting query not attacker_bitstring(secret_warm_epoch1_fs[])
+RESULT not attacker_bitstring(secret_warm_epoch1_fs[]) is true.
+-- Query not attacker_bitstring(secret_warm_healed_pcs[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 195 rules (141 with conclusion selected). Queue: 15 rules.
+Starting query not attacker_bitstring(secret_warm_healed_pcs[])
+RESULT not attacker_bitstring(secret_warm_healed_pcs[]) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_bitstring(secret_1rtt_hndl[]) is true.
+
+Query not attacker_bitstring(secret_lattice_guarded[]) is true.
+
+Query not attacker_bitstring(secret_warm_epoch1_fs[]) is true.
+
+Query not attacker_bitstring(secret_warm_healed_pcs[]) is true.
+
+--------------------------------------------------------------
+
+>>> MODEL: model3b_tarke_active_mitm.pv <<<
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {10}let ekQ: kem_pk = kem_pub(dkQ) in
+    {11}let cekQ: bitstring = hash(pk2bs(ekQ)) in
+    {12}out(c, (dkC,dkL));
+    {13}out(c, (ekC,ekL,cekQ,ekQ));
+    {14}in(c, (ctC: bitstring,ctL: bitstring,cctQ: bitstring,sig1: bitstring));
+    {15}let t1: bitstring = (ekC,ekL,cekQ,ctC,ctL,cctQ) in
+    {16}let =t1 = checksign(pkR,t1,sig1) in
+    {17}let ssC: kem_ss = decaps(dkC,ctC) in
+    {18}let ssL: kem_ss = decaps(dkL,ctL) in
+    {19}let prk_fast: prk_t = dual_prf_fast(ssC,ssL,t1) in
+    {20}let k_ae: symkey = derive_ae(prk_fast) in
+    {21}let k_hs: symkey = derive_hs(prk_fast) in
+    {22}let k_chain: chain_t = derive_chain(prk_fast) in
+    {23}new k_pkg: symkey;
+    {24}let y1: bitstring = stream_mask(k_pkg,secret_1rtt_active_pipe) in
+    {25}let h_ell: bitstring = hash(y1) in
+    {26}out(c, aead_enc(k_ae,y1));
+    {27}in(c, enc_ctQ: bitstring);
+    {28}let ctQ: bitstring = aead_dec(k_hs,enc_ctQ) in
+    {29}if (hash(ctQ) = cctQ) then
+    {30}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+    {31}let t2: bitstring = (t1,sig1,ekQ,ctQ) in
+    {32}let prk_tri: prk_t = dual_prf_tri(k_chain,ssQ,t2) in
+    {33}let k_tri: symkey = derive_ktri(prk_tri) in
+    {34}event ClientAcceptPipe(pkR,ekQ,ctQ,k_tri);
+    {35}let c_body: bitstring = ctr_seal(derive_seal_enc(prk_tri),xor_key(k_pkg,h_ell)) in
+    {36}let t_cmt: bitstring = hmac(derive_seal_mac(prk_tri),(derive_seal_enc(prk_tri),t2,h_ell,c_body)) in
+    {37}out(c, (c_body,t_cmt))
+) | (
+    {38}!
+    {39}let skR_1: skey = skR in
+    {40}let pkR_1: pkey = pk(skR_1) in
+    {41}in(c, (ekC_1: kem_pk,ekL_1: kem_pk,cekQ_1: bitstring,ekQ_1: kem_pk));
+    {42}if (hash(pk2bs(ekQ_1)) = cekQ_1) then
+    {43}new rC: bitstring;
+    {44}new rL: bitstring;
+    {45}new rQ: bitstring;
+    {46}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+    {47}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+    {48}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+    {49}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+    {50}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+    {51}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+    {52}let cctQ_1: bitstring = hash(ctQ_1) in
+    {53}let t1_1: bitstring = (ekC_1,ekL_1,cekQ_1,ctC_1,ctL_1,cctQ_1) in
+    {54}let sig1_1: bitstring = sign(skR_1,t1_1) in
+    {55}let prk_fast_1: prk_t = dual_prf_fast(ssC_1,ssL_1,t1_1) in
+    {56}let t2_1: bitstring = (t1_1,sig1_1,ekQ_1,ctQ_1) in
+    {57}let prk_tri_1: prk_t = dual_prf_tri(derive_chain(prk_fast_1),ssQ_1,t2_1) in
+    {58}event ServerCommitPipe(pkR_1,ekQ_1,ctQ_1,derive_ktri(prk_tri_1));
+    {59}out(c, (ctC_1,ctL_1,cctQ_1,sig1_1));
+    {60}out(c, aead_enc(derive_hs(prk_fast_1),ctQ_1))
+) | (
+    {61}!
+    {62}new dkC_1: kem_sk;
+    {63}new dkL_1: kem_sk;
+    {64}let ekC_2: kem_pk = kem_pub(dkC_1) in
+    {65}let ekL_2: kem_pk = kem_pub(dkL_1) in
+    {66}out(c, (dkC_1,dkL_1));
+    {67}out(c, (ekC_2,ekL_2));
+    {68}in(c, (ctC_2: bitstring,ctL_2: bitstring,cekQ_2: bitstring,sig1_2: bitstring,ekQ_2: kem_pk));
+    {69}let t1_2: bitstring = (ekC_2,ekL_2,ctC_2,ctL_2,cekQ_2) in
+    {70}let =t1_2 = checksign(pkR,t1_2,sig1_2) in
+    {71}if (hash(pk2bs(ekQ_2)) = cekQ_2) then
+    {72}let ssC_2: kem_ss = decaps(dkC_1,ctC_2) in
+    {73}let ssL_2: kem_ss = decaps(dkL_1,ctL_2) in
+    {74}let k_chain_1: chain_t = derive_chain(dual_prf_fast(ssC_2,ssL_2,t1_2)) in
+    {75}new rQ_1: bitstring;
+    {76}let ctQ_2: bitstring = encaps_ct(ekQ_2,rQ_1) in
+    {77}let ssQ_2: kem_ss = encaps_ss(ekQ_2,rQ_1) in
+    {78}let t2_2: bitstring = (t1_2,sig1_2,ekQ_2,ctQ_2) in
+    {79}let k_tri_1: symkey = derive_ktri(dual_prf_tri(k_chain_1,ssQ_2,t2_2)) in
+    {80}event ClientAcceptRInv(pkR,ekC_2,ekL_2,ekQ_2);
+    {81}out(c, (ctQ_2,aead_enc(k_tri_1,secret_1rtt_active_rinv)))
+) | (
+    {82}!
+    {83}let skR_2: skey = skR in
+    {84}let pkR_2: pkey = pk(skR_2) in
+    {85}in(c, (ekC_3: kem_pk,ekL_3: kem_pk));
+    {86}new dkQ_1: kem_sk;
+    {87}let ekQ_3: kem_pk = kem_pub(dkQ_1) in
+    {88}let cekQ_3: bitstring = hash(pk2bs(ekQ_3)) in
+    {89}new rC_1: bitstring;
+    {90}new rL_1: bitstring;
+    {91}let ctC_3: bitstring = encaps_ct(ekC_3,rC_1) in
+    {92}let ssC_3: kem_ss = encaps_ss(ekC_3,rC_1) in
+    {93}let ctL_3: bitstring = encaps_ct(ekL_3,rL_1) in
+    {94}let ssL_3: kem_ss = encaps_ss(ekL_3,rL_1) in
+    {95}let t1_3: bitstring = (ekC_3,ekL_3,ctC_3,ctL_3,cekQ_3) in
+    {96}let sig1_3: bitstring = sign(skR_2,t1_3) in
+    {97}event ServerCommitRInv(pkR_2,ekC_3,ekL_3,ekQ_3);
+    {98}out(c, (ctC_3,ctL_3,cekQ_3,sig1_3,ekQ_3));
+    {99}in(c, (ctQ_3: bitstring,enc_app: bitstring));
+    {100}let ssQ_3: kem_ss = decaps(dkQ_1,ctQ_3) in
+    {101}let k_chain_2: chain_t = derive_chain(dual_prf_fast(ssC_3,ssL_3,t1_3)) in
+    {102}let t2_3: bitstring = (t1_3,sig1_3,ekQ_3,ctQ_3) in
+    {103}let k_tri_2: symkey = derive_ktri(dual_prf_tri(k_chain_2,ssQ_3,t2_3)) in
+    {104}let payload: bitstring = aead_dec(k_tri_2,enc_app) in
+    0
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}let pkR: pkey = pk(skR) in
+{3}out(c, pkR);
+(
+    {4}!
+    {5}new dkC: kem_sk;
+    {6}new dkL: kem_sk;
+    {7}new dkQ: kem_sk;
+    {12}out(c, (dkC,dkL));
+    {10}let ekQ: kem_pk = kem_pub(dkQ) in
+    {11}let cekQ: bitstring = hash(pk2bs(ekQ)) in
+    {9}let ekL: kem_pk = kem_pub(dkL) in
+    {8}let ekC: kem_pk = kem_pub(dkC) in
+    {13}out(c, (ekC,ekL,cekQ,ekQ));
+    {14}in(c, (ctC: bitstring,ctL: bitstring,cctQ: bitstring,sig1: bitstring));
+    {15}let t1: bitstring = (ekC,ekL,cekQ,ctC,ctL,cctQ) in
+    {16}let =t1 = checksign(pkR,t1,sig1) in
+    {17}let ssC: kem_ss = decaps(dkC,ctC) in
+    {18}let ssL: kem_ss = decaps(dkL,ctL) in
+    {23}new k_pkg: symkey;
+    {24}let y1: bitstring = stream_mask(k_pkg,secret_1rtt_active_pipe) in
+    {19}let prk_fast: prk_t = dual_prf_fast(ssC,ssL,t1) in
+    {20}let k_ae: symkey = derive_ae(prk_fast) in
+    {26}out(c, aead_enc(k_ae,y1));
+    {27}in(c, enc_ctQ: bitstring);
+    {21}let k_hs: symkey = derive_hs(prk_fast) in
+    {28}let ctQ: bitstring = aead_dec(k_hs,enc_ctQ) in
+    {29}if (hash(ctQ) = cctQ) then
+    {30}let ssQ: kem_ss = decaps(dkQ,ctQ) in
+    {31}let t2: bitstring = (t1,sig1,ekQ,ctQ) in
+    {22}let k_chain: chain_t = derive_chain(prk_fast) in
+    {32}let prk_tri: prk_t = dual_prf_tri(k_chain,ssQ,t2) in
+    {33}let k_tri: symkey = derive_ktri(prk_tri) in
+    {34}event ClientAcceptPipe(pkR,ekQ,ctQ,k_tri);
+    {25}let h_ell: bitstring = hash(y1) in
+    {35}let c_body: bitstring = ctr_seal(derive_seal_enc(prk_tri),xor_key(k_pkg,h_ell)) in
+    {36}let t_cmt: bitstring = hmac(derive_seal_mac(prk_tri),(derive_seal_enc(prk_tri),t2,h_ell,c_body)) in
+    {37}out(c, (c_body,t_cmt))
+) | (
+    {38}!
+    {41}in(c, (ekC_1: kem_pk,ekL_1: kem_pk,cekQ_1: bitstring,ekQ_1: kem_pk));
+    {42}if (hash(pk2bs(ekQ_1)) = cekQ_1) then
+    {43}new rC: bitstring;
+    {44}new rL: bitstring;
+    {45}new rQ: bitstring;
+    {50}let ctQ_1: bitstring = encaps_ct(ekQ_1,rQ) in
+    {52}let cctQ_1: bitstring = hash(ctQ_1) in
+    {48}let ctL_1: bitstring = encaps_ct(ekL_1,rL) in
+    {46}let ctC_1: bitstring = encaps_ct(ekC_1,rC) in
+    {53}let t1_1: bitstring = (ekC_1,ekL_1,cekQ_1,ctC_1,ctL_1,cctQ_1) in
+    {39}let skR_1: skey = skR in
+    {54}let sig1_1: bitstring = sign(skR_1,t1_1) in
+    {56}let t2_1: bitstring = (t1_1,sig1_1,ekQ_1,ctQ_1) in
+    {49}let ssL_1: kem_ss = encaps_ss(ekL_1,rL) in
+    {47}let ssC_1: kem_ss = encaps_ss(ekC_1,rC) in
+    {55}let prk_fast_1: prk_t = dual_prf_fast(ssC_1,ssL_1,t1_1) in
+    {51}let ssQ_1: kem_ss = encaps_ss(ekQ_1,rQ) in
+    {57}let prk_tri_1: prk_t = dual_prf_tri(derive_chain(prk_fast_1),ssQ_1,t2_1) in
+    {40}let pkR_1: pkey = pk(skR_1) in
+    {58}event ServerCommitPipe(pkR_1,ekQ_1,ctQ_1,derive_ktri(prk_tri_1));
+    {59}out(c, (ctC_1,ctL_1,cctQ_1,sig1_1));
+    {60}out(c, aead_enc(derive_hs(prk_fast_1),ctQ_1))
+) | (
+    {61}!
+    {62}new dkC_1: kem_sk;
+    {63}new dkL_1: kem_sk;
+    {66}out(c, (dkC_1,dkL_1));
+    {65}let ekL_2: kem_pk = kem_pub(dkL_1) in
+    {64}let ekC_2: kem_pk = kem_pub(dkC_1) in
+    {67}out(c, (ekC_2,ekL_2));
+    {68}in(c, (ctC_2: bitstring,ctL_2: bitstring,cekQ_2: bitstring,sig1_2: bitstring,ekQ_2: kem_pk));
+    {69}let t1_2: bitstring = (ekC_2,ekL_2,ctC_2,ctL_2,cekQ_2) in
+    {70}let =t1_2 = checksign(pkR,t1_2,sig1_2) in
+    {71}if (hash(pk2bs(ekQ_2)) = cekQ_2) then
+    {72}let ssC_2: kem_ss = decaps(dkC_1,ctC_2) in
+    {73}let ssL_2: kem_ss = decaps(dkL_1,ctL_2) in
+    {75}new rQ_1: bitstring;
+    {80}event ClientAcceptRInv(pkR,ekC_2,ekL_2,ekQ_2);
+    {76}let ctQ_2: bitstring = encaps_ct(ekQ_2,rQ_1) in
+    {78}let t2_2: bitstring = (t1_2,sig1_2,ekQ_2,ctQ_2) in
+    {77}let ssQ_2: kem_ss = encaps_ss(ekQ_2,rQ_1) in
+    {74}let k_chain_1: chain_t = derive_chain(dual_prf_fast(ssC_2,ssL_2,t1_2)) in
+    {79}let k_tri_1: symkey = derive_ktri(dual_prf_tri(k_chain_1,ssQ_2,t2_2)) in
+    {81}out(c, (ctQ_2,aead_enc(k_tri_1,secret_1rtt_active_rinv)))
+) | (
+    {82}!
+    {85}in(c, (ekC_3: kem_pk,ekL_3: kem_pk));
+    {86}new dkQ_1: kem_sk;
+    {89}new rC_1: bitstring;
+    {90}new rL_1: bitstring;
+    {87}let ekQ_3: kem_pk = kem_pub(dkQ_1) in
+    {83}let skR_2: skey = skR in
+    {84}let pkR_2: pkey = pk(skR_2) in
+    {97}event ServerCommitRInv(pkR_2,ekC_3,ekL_3,ekQ_3);
+    {93}let ctL_3: bitstring = encaps_ct(ekL_3,rL_1) in
+    {91}let ctC_3: bitstring = encaps_ct(ekC_3,rC_1) in
+    {88}let cekQ_3: bitstring = hash(pk2bs(ekQ_3)) in
+    {95}let t1_3: bitstring = (ekC_3,ekL_3,ctC_3,ctL_3,cekQ_3) in
+    {96}let sig1_3: bitstring = sign(skR_2,t1_3) in
+    {98}out(c, (ctC_3,ctL_3,cekQ_3,sig1_3,ekQ_3));
+    {99}in(c, (ctQ_3: bitstring,enc_app: bitstring));
+    {100}let ssQ_3: kem_ss = decaps(dkQ_1,ctQ_3) in
+    {102}let t2_3: bitstring = (t1_3,sig1_3,ekQ_3,ctQ_3) in
+    {94}let ssL_3: kem_ss = encaps_ss(ekL_3,rL_1) in
+    {92}let ssC_3: kem_ss = encaps_ss(ekC_3,rC_1) in
+    {101}let k_chain_2: chain_t = derive_chain(dual_prf_fast(ssC_3,ssL_3,t1_3)) in
+    {103}let k_tri_2: symkey = derive_ktri(dual_prf_tri(k_chain_2,ssQ_3,t2_3)) in
+    {104}let payload: bitstring = aead_dec(k_tri_2,enc_app) in
+    0
+)
+
+-- Query inj-event(ClientAcceptPipe(pkR_3,ekQ_4,ctQ_4,k)) ==> inj-event(ServerCommitPipe(pkR_3,ekQ_4,ctQ_4,k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 180 rules (103 with conclusion selected). Queue: 29 rules.
+400 rules inserted. Base: 355 rules (107 with conclusion selected). Queue: 86 rules.
+600 rules inserted. Base: 457 rules (107 with conclusion selected). Queue: 85 rules.
+800 rules inserted. Base: 532 rules (110 with conclusion selected). Queue: 381 rules.
+1000 rules inserted. Base: 567 rules (110 with conclusion selected). Queue: 381 rules.
+1200 rules inserted. Base: 622 rules (113 with conclusion selected). Queue: 378 rules.
+1400 rules inserted. Base: 662 rules (113 with conclusion selected). Queue: 378 rules.
+1600 rules inserted. Base: 690 rules (114 with conclusion selected). Queue: 471 rules.
+1800 rules inserted. Base: 690 rules (114 with conclusion selected). Queue: 471 rules.
+2000 rules inserted. Base: 729 rules (114 with conclusion selected). Queue: 482 rules.
+2200 rules inserted. Base: 929 rules (114 with conclusion selected). Queue: 282 rules.
+2400 rules inserted. Base: 1125 rules (115 with conclusion selected). Queue: 130 rules.
+2600 rules inserted. Base: 1166 rules (115 with conclusion selected). Queue: 131 rules.
+2800 rules inserted. Base: 1283 rules (115 with conclusion selected). Queue: 110 rules.
+3000 rules inserted. Base: 1338 rules (115 with conclusion selected). Queue: 199 rules.
+3200 rules inserted. Base: 1378 rules (115 with conclusion selected). Queue: 159 rules.
+3400 rules inserted. Base: 1446 rules (115 with conclusion selected). Queue: 109 rules.
+Starting query inj-event(ClientAcceptPipe(pkR_3,ekQ_4,ctQ_4,k)) ==> inj-event(ServerCommitPipe(pkR_3,ekQ_4,ctQ_4,k))
+goal reachable: b-inj-event(ServerCommitPipe(pk(skR[]),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),rQ_2),derive_ktri(dual_prf_tri(derive_chain(dual_prf_fast(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2))))),encaps_ss(kem_pub(dkQ_2),rQ_2),((kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2))),sign(skR[],(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2)))),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),rQ_2))))),@occ58_1) -> inj-event(ClientAcceptPipe(pk(skR[]),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),rQ_2),derive_ktri(dual_prf_tri(derive_chain(dual_prf_fast(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2))))),encaps_ss(kem_pub(dkQ_2),rQ_2),((kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2))),sign(skR[],(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2)))),kem_pub(dkQ_2),encaps_ct(kem_pub(dkQ_2),rQ_2))))),@occ34_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+dkQ_2 = dkQ[!1 = @sid]
+dkL_2 = dkL[!1 = @sid]
+dkC_2 = dkC[!1 = @sid]
+rQ_2 = rQ[ekQ_1 = kem_pub(dkQ_2),cekQ_1 = hash(pk2bs(kem_pub(dkQ_2))),ekL_1 = kem_pub(dkL_2),ekC_1 = kem_pub(dkC_2),!1 = @sid_1]
+rC_2 = rC[ekQ_1 = kem_pub(dkQ_2),cekQ_1 = hash(pk2bs(kem_pub(dkQ_2))),ekL_1 = kem_pub(dkL_2),ekC_1 = kem_pub(dkC_2),!1 = @sid_1]
+rL_2 = rL[ekQ_1 = kem_pub(dkQ_2),cekQ_1 = hash(pk2bs(kem_pub(dkQ_2))),ekL_1 = kem_pub(dkL_2),ekC_1 = kem_pub(dkC_2),!1 = @sid_1]
+@occ34_1 = @occ34[enc_ctQ = aead_enc(derive_hs(dual_prf_fast(encaps_ss(kem_pub(dkC_2),rC_2),encaps_ss(kem_pub(dkL_2),rL_2),(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2))))),encaps_ct(kem_pub(dkQ_2),rQ_2)),sig1 = sign(skR[],(kem_pub(dkC_2),kem_pub(dkL_2),hash(pk2bs(kem_pub(dkQ_2))),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(encaps_ct(kem_pub(dkQ_2),rQ_2)))),cctQ = hash(encaps_ct(kem_pub(dkQ_2),rQ_2)),ctL = encaps_ct(kem_pub(dkL_2),rL_2),ctC = encaps_ct(kem_pub(dkC_2),rC_2),!1 = @sid]
+@occ58_1 = @occ58[ekQ_1 = kem_pub(dkQ_2),cekQ_1 = hash(pk2bs(kem_pub(dkQ_2))),ekL_1 = kem_pub(dkL_2),ekC_1 = kem_pub(dkC_2),!1 = @sid_1]
+RESULT inj-event(ClientAcceptPipe(pkR_3,ekQ_4,ctQ_4,k)) ==> inj-event(ServerCommitPipe(pkR_3,ekQ_4,ctQ_4,k)) is true.
+-- Query not attacker_bitstring(secret_1rtt_active_pipe[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 181 rules (103 with conclusion selected). Queue: 43 rules.
+400 rules inserted. Base: 351 rules (107 with conclusion selected). Queue: 84 rules.
+600 rules inserted. Base: 445 rules (107 with conclusion selected). Queue: 59 rules.
+800 rules inserted. Base: 512 rules (110 with conclusion selected). Queue: 255 rules.
+1000 rules inserted. Base: 561 rules (112 with conclusion selected). Queue: 253 rules.
+1200 rules inserted. Base: 604 rules (113 with conclusion selected). Queue: 321 rules.
+1400 rules inserted. Base: 604 rules (113 with conclusion selected). Queue: 321 rules.
+1600 rules inserted. Base: 719 rules (113 with conclusion selected). Queue: 251 rules.
+1800 rules inserted. Base: 911 rules (114 with conclusion selected). Queue: 99 rules.
+2000 rules inserted. Base: 988 rules (114 with conclusion selected). Queue: 123 rules.
+2200 rules inserted. Base: 1074 rules (114 with conclusion selected). Queue: 133 rules.
+2400 rules inserted. Base: 1122 rules (114 with conclusion selected). Queue: 85 rules.
+2600 rules inserted. Base: 1193 rules (114 with conclusion selected). Queue: 25 rules.
+Starting query not attacker_bitstring(secret_1rtt_active_pipe[])
+RESULT not attacker_bitstring(secret_1rtt_active_pipe[]) is true.
+-- Query inj-event(ClientAcceptRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) ==> inj-event(ServerCommitRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 180 rules (103 with conclusion selected). Queue: 37 rules.
+400 rules inserted. Base: 365 rules (107 with conclusion selected). Queue: 109 rules.
+600 rules inserted. Base: 482 rules (107 with conclusion selected). Queue: 54 rules.
+800 rules inserted. Base: 579 rules (111 with conclusion selected). Queue: 256 rules.
+1000 rules inserted. Base: 605 rules (111 with conclusion selected). Queue: 255 rules.
+1200 rules inserted. Base: 659 rules (113 with conclusion selected). Queue: 253 rules.
+1400 rules inserted. Base: 687 rules (114 with conclusion selected). Queue: 327 rules.
+1600 rules inserted. Base: 711 rules (114 with conclusion selected). Queue: 343 rules.
+1800 rules inserted. Base: 886 rules (114 with conclusion selected). Queue: 184 rules.
+2000 rules inserted. Base: 1033 rules (115 with conclusion selected). Queue: 111 rules.
+2200 rules inserted. Base: 1143 rules (115 with conclusion selected). Queue: 85 rules.
+2400 rules inserted. Base: 1191 rules (115 with conclusion selected). Queue: 133 rules.
+2600 rules inserted. Base: 1245 rules (115 with conclusion selected). Queue: 85 rules.
+Starting query inj-event(ClientAcceptRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) ==> inj-event(ServerCommitRInv(pkR_3,ekC_4,ekL_4,ekQ_4))
+goal reachable: b-inj-event(ServerCommitRInv(pk(skR[]),kem_pub(dkC_2),kem_pub(dkL_2),kem_pub(dkQ_2)),@occ97_1) -> inj-event(ClientAcceptRInv(pk(skR[]),kem_pub(dkC_2),kem_pub(dkL_2),kem_pub(dkQ_2)),@occ80_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+dkC_2 = dkC_1[!1 = @sid]
+dkL_2 = dkL_1[!1 = @sid]
+dkQ_2 = dkQ_1[ekL_3 = kem_pub(dkL_2),ekC_3 = kem_pub(dkC_2),!1 = @sid_1]
+rC_2 = rC_1[ekL_3 = kem_pub(dkL_2),ekC_3 = kem_pub(dkC_2),!1 = @sid_1]
+rL_2 = rL_1[ekL_3 = kem_pub(dkL_2),ekC_3 = kem_pub(dkC_2),!1 = @sid_1]
+@occ80_1 = @occ80[ekQ_2 = kem_pub(dkQ_2),sig1_2 = sign(skR[],(kem_pub(dkC_2),kem_pub(dkL_2),encaps_ct(kem_pub(dkC_2),rC_2),encaps_ct(kem_pub(dkL_2),rL_2),hash(pk2bs(kem_pub(dkQ_2))))),cekQ_2 = hash(pk2bs(kem_pub(dkQ_2))),ctL_2 = encaps_ct(kem_pub(dkL_2),rL_2),ctC_2 = encaps_ct(kem_pub(dkC_2),rC_2),!1 = @sid]
+@occ97_1 = @occ97[ekL_3 = kem_pub(dkL_2),ekC_3 = kem_pub(dkC_2),!1 = @sid_1]
+RESULT inj-event(ClientAcceptRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) ==> inj-event(ServerCommitRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) is true.
+-- Query not attacker_bitstring(secret_1rtt_active_rinv[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 181 rules (103 with conclusion selected). Queue: 43 rules.
+400 rules inserted. Base: 351 rules (107 with conclusion selected). Queue: 84 rules.
+600 rules inserted. Base: 445 rules (107 with conclusion selected). Queue: 59 rules.
+800 rules inserted. Base: 512 rules (110 with conclusion selected). Queue: 255 rules.
+1000 rules inserted. Base: 561 rules (112 with conclusion selected). Queue: 253 rules.
+1200 rules inserted. Base: 604 rules (113 with conclusion selected). Queue: 321 rules.
+1400 rules inserted. Base: 604 rules (113 with conclusion selected). Queue: 321 rules.
+1600 rules inserted. Base: 719 rules (113 with conclusion selected). Queue: 251 rules.
+1800 rules inserted. Base: 911 rules (114 with conclusion selected). Queue: 99 rules.
+2000 rules inserted. Base: 988 rules (114 with conclusion selected). Queue: 123 rules.
+2200 rules inserted. Base: 1074 rules (114 with conclusion selected). Queue: 133 rules.
+2400 rules inserted. Base: 1122 rules (114 with conclusion selected). Queue: 85 rules.
+2600 rules inserted. Base: 1193 rules (114 with conclusion selected). Queue: 25 rules.
+Starting query not attacker_bitstring(secret_1rtt_active_rinv[])
+RESULT not attacker_bitstring(secret_1rtt_active_rinv[]) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(ClientAcceptPipe(pkR_3,ekQ_4,ctQ_4,k)) ==> inj-event(ServerCommitPipe(pkR_3,ekQ_4,ctQ_4,k)) is true.
+
+Query not attacker_bitstring(secret_1rtt_active_pipe[]) is true.
+
+Query inj-event(ClientAcceptRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) ==> inj-event(ServerCommitRInv(pkR_3,ekC_4,ekL_4,ekQ_4)) is true.
+
+Query not attacker_bitstring(secret_1rtt_active_rinv[]) is true.
+
+--------------------------------------------------------------
+

@@ -1,0 +1,628 @@
+{
+  "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "tc_version": "tc utility, iproute2-v7.0.0",
+  "quic_profiles": {
+    "Datacenter_LAN": {
+      "rfc10024": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 9.58,
+        "hs_p99_ms": 19.31,
+        "fct_median_ms": 22.95,
+        "fct_mean_ms": 23.11,
+        "fct_p95_ms": 23.69,
+        "fct_p99_ms": 33.27
+      },
+      "naive_tri": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 14.52,
+        "hs_p99_ms": 24.55,
+        "fct_median_ms": 25.61,
+        "fct_mean_ms": 25.95,
+        "fct_p95_ms": 26.57,
+        "fct_p99_ms": 36.78
+      },
+      "staged_ku": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 9.61,
+        "hs_p99_ms": 19.23,
+        "fct_median_ms": 23.89,
+        "fct_mean_ms": 24.21,
+        "fct_p95_ms": 24.83,
+        "fct_p99_ms": 34.17
+      },
+      "tarke_rinv": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 9.72,
+        "hs_p99_ms": 19.8,
+        "fct_median_ms": 23.71,
+        "fct_mean_ms": 24.03,
+        "fct_p95_ms": 25.66,
+        "fct_p99_ms": 35.11
+      },
+      "tarke_warm": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 9.63,
+        "hs_p99_ms": 20.38,
+        "fct_median_ms": 23.16,
+        "fct_mean_ms": 23.36,
+        "fct_p95_ms": 24.22,
+        "fct_p99_ms": 34.04
+      }
+    },
+    "Broadband_Fiber": {
+      "rfc10024": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 62.21,
+        "hs_p99_ms": 133.97,
+        "fct_median_ms": 221.55,
+        "fct_mean_ms": 228.22,
+        "fct_p95_ms": 355.21,
+        "fct_p99_ms": 388.39
+      },
+      "naive_tri": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 89.98,
+        "hs_p99_ms": 148.83,
+        "fct_median_ms": 273.87,
+        "fct_mean_ms": 269.23,
+        "fct_p95_ms": 350.42,
+        "fct_p99_ms": 355.6
+      },
+      "staged_ku": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 39.8,
+        "hs_p99_ms": 134.79,
+        "fct_median_ms": 189.56,
+        "fct_mean_ms": 213.24,
+        "fct_p95_ms": 352.38,
+        "fct_p99_ms": 360.83
+      },
+      "tarke_rinv": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 59.65,
+        "hs_p99_ms": 175.8,
+        "fct_median_ms": 236.12,
+        "fct_mean_ms": 222.62,
+        "fct_p95_ms": 336.66,
+        "fct_p99_ms": 430.48
+      },
+      "tarke_warm": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 43.47,
+        "hs_p99_ms": 135.24,
+        "fct_median_ms": 185.47,
+        "fct_mean_ms": 208.17,
+        "fct_p95_ms": 322.35,
+        "fct_p99_ms": 387.33
+      }
+    },
+    "Cellular_4G_5G_GE": {
+      "rfc10024": {
+        "trials": 45,
+        "failures": 0,
+        "hs_median_ms": 128.33,
+        "hs_p99_ms": 2942.29,
+        "fct_median_ms": 817.83,
+        "fct_mean_ms": 1248.46,
+        "fct_p95_ms": 4119.61,
+        "fct_p99_ms": 5486.96
+      },
+      "naive_tri": {
+        "trials": 45,
+        "failures": 1,
+        "hs_median_ms": 327.57,
+        "hs_p99_ms": 6000.0,
+        "fct_median_ms": 1143.32,
+        "fct_mean_ms": 1449.71,
+        "fct_p95_ms": 3540.32,
+        "fct_p99_ms": 6000.0
+      },
+      "staged_ku": {
+        "trials": 45,
+        "failures": 5,
+        "hs_median_ms": 134.43,
+        "hs_p99_ms": 6000.0,
+        "fct_median_ms": 859.79,
+        "fct_mean_ms": 1831.67,
+        "fct_p95_ms": 6000.0,
+        "fct_p99_ms": 6000.0
+      },
+      "tarke_rinv": {
+        "trials": 45,
+        "failures": 3,
+        "hs_median_ms": 137.94,
+        "hs_p99_ms": 6000.0,
+        "fct_median_ms": 911.75,
+        "fct_mean_ms": 1611.9,
+        "fct_p95_ms": 6000.0,
+        "fct_p99_ms": 6000.0
+      },
+      "tarke_warm": {
+        "trials": 45,
+        "failures": 4,
+        "hs_median_ms": 129.4,
+        "hs_p99_ms": 6000.0,
+        "fct_median_ms": 787.93,
+        "fct_mean_ms": 1473.9,
+        "fct_p95_ms": 6000.0,
+        "fct_p99_ms": 6000.0
+      }
+    },
+    "LEO_Satellite": {
+      "rfc10024": {
+        "trials": 30,
+        "failures": 0,
+        "hs_median_ms": 262.54,
+        "hs_p99_ms": 500.31,
+        "fct_median_ms": 1255.75,
+        "fct_mean_ms": 1284.83,
+        "fct_p95_ms": 1777.97,
+        "fct_p99_ms": 1808.17
+      },
+      "naive_tri": {
+        "trials": 30,
+        "failures": 0,
+        "hs_median_ms": 379.85,
+        "hs_p99_ms": 873.43,
+        "fct_median_ms": 1399.0,
+        "fct_mean_ms": 1286.33,
+        "fct_p95_ms": 1871.87,
+        "fct_p99_ms": 1966.53
+      },
+      "staged_ku": {
+        "trials": 30,
+        "failures": 0,
+        "hs_median_ms": 244.6,
+        "hs_p99_ms": 508.49,
+        "fct_median_ms": 1166.29,
+        "fct_mean_ms": 1121.04,
+        "fct_p95_ms": 1738.89,
+        "fct_p99_ms": 1789.42
+      },
+      "tarke_rinv": {
+        "trials": 30,
+        "failures": 0,
+        "hs_median_ms": 265.14,
+        "hs_p99_ms": 512.83,
+        "fct_median_ms": 1449.37,
+        "fct_mean_ms": 1315.15,
+        "fct_p95_ms": 2164.95,
+        "fct_p99_ms": 2185.27
+      },
+      "tarke_warm": {
+        "trials": 30,
+        "failures": 0,
+        "hs_median_ms": 149.86,
+        "hs_p99_ms": 503.87,
+        "fct_median_ms": 1149.2,
+        "fct_mean_ms": 1105.54,
+        "fct_p95_ms": 1708.19,
+        "fct_p99_ms": 1726.43
+      }
+    }
+  },
+  "tls13_profiles": {
+    "Datacenter_LAN": {
+      "rfc10024": {
+        "trials": 40,
+        "hs_median_ms": 8.18,
+        "fct_median_ms": 14.58,
+        "fct_mean_ms": 14.7,
+        "fct_p99_ms": 19.36
+      },
+      "naive_tri": {
+        "trials": 40,
+        "hs_median_ms": 8.57,
+        "fct_median_ms": 15.08,
+        "fct_mean_ms": 15.22,
+        "fct_p99_ms": 19.3
+      },
+      "tarke_pipe": {
+        "trials": 40,
+        "hs_median_ms": 8.46,
+        "fct_median_ms": 15.73,
+        "fct_mean_ms": 15.85,
+        "fct_p99_ms": 20.39
+      },
+      "tarke_warm": {
+        "trials": 40,
+        "hs_median_ms": 8.12,
+        "fct_median_ms": 14.48,
+        "fct_mean_ms": 14.6,
+        "fct_p99_ms": 19.03
+      }
+    },
+    "Broadband_Fiber": {
+      "rfc10024": {
+        "trials": 40,
+        "hs_median_ms": 59.1,
+        "fct_median_ms": 117.63,
+        "fct_mean_ms": 123.79,
+        "fct_p99_ms": 151.85
+      },
+      "naive_tri": {
+        "trials": 40,
+        "hs_median_ms": 59.91,
+        "fct_median_ms": 119.24,
+        "fct_mean_ms": 125.09,
+        "fct_p99_ms": 170.29
+      },
+      "tarke_pipe": {
+        "trials": 40,
+        "hs_median_ms": 58.96,
+        "fct_median_ms": 118.93,
+        "fct_mean_ms": 131.44,
+        "fct_p99_ms": 448.69
+      },
+      "tarke_warm": {
+        "trials": 40,
+        "hs_median_ms": 58.97,
+        "fct_median_ms": 117.18,
+        "fct_mean_ms": 122.73,
+        "fct_p99_ms": 149.02
+      }
+    },
+    "Cellular_4G_5G_GE": {
+      "rfc10024": {
+        "trials": 40,
+        "hs_median_ms": 135.22,
+        "fct_median_ms": 395.43,
+        "fct_mean_ms": 1552.47,
+        "fct_p99_ms": 6000.0
+      },
+      "naive_tri": {
+        "trials": 40,
+        "hs_median_ms": 138.02,
+        "fct_median_ms": 336.35,
+        "fct_mean_ms": 1047.19,
+        "fct_p99_ms": 6000.0
+      },
+      "tarke_pipe": {
+        "trials": 40,
+        "hs_median_ms": 133.05,
+        "fct_median_ms": 336.3,
+        "fct_mean_ms": 1383.32,
+        "fct_p99_ms": 6000.0
+      },
+      "tarke_warm": {
+        "trials": 40,
+        "hs_median_ms": 136.59,
+        "fct_median_ms": 327.87,
+        "fct_mean_ms": 1097.39,
+        "fct_p99_ms": 6450.78
+      }
+    },
+    "LEO_Satellite": {
+      "rfc10024": {
+        "trials": 25,
+        "hs_median_ms": 260.76,
+        "fct_median_ms": 533.65,
+        "fct_mean_ms": 597.98,
+        "fct_p99_ms": 948.69
+      },
+      "naive_tri": {
+        "trials": 25,
+        "hs_median_ms": 271.85,
+        "fct_median_ms": 549.82,
+        "fct_mean_ms": 725.54,
+        "fct_p99_ms": 1835.14
+      },
+      "tarke_pipe": {
+        "trials": 25,
+        "hs_median_ms": 266.75,
+        "fct_median_ms": 537.55,
+        "fct_mean_ms": 576.64,
+        "fct_p99_ms": 970.48
+      },
+      "tarke_warm": {
+        "trials": 25,
+        "hs_median_ms": 264.42,
+        "fct_median_ms": 530.98,
+        "fct_mean_ms": 650.58,
+        "fct_p99_ms": 1535.79
+      }
+    }
+  },
+  "quic_loss_sweep": {
+    "0pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 74.39,
+        "hs_p99_ms": 246.76,
+        "fct_median_ms": 410.28,
+        "fct_mean_ms": 482.07,
+        "fct_p95_ms": 719.4,
+        "fct_p99_ms": 815.38
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 196.02,
+        "hs_p99_ms": 386.57,
+        "fct_median_ms": 610.6,
+        "fct_mean_ms": 580.15,
+        "fct_p95_ms": 755.52,
+        "fct_p99_ms": 875.81
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 131.85,
+        "hs_p99_ms": 267.72,
+        "fct_median_ms": 619.28,
+        "fct_mean_ms": 557.37,
+        "fct_p95_ms": 785.27,
+        "fct_p99_ms": 906.27
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 75.67,
+        "hs_p99_ms": 260.23,
+        "fct_median_ms": 402.81,
+        "fct_mean_ms": 470.38,
+        "fct_p95_ms": 743.47,
+        "fct_p99_ms": 800.82
+      }
+    },
+    "1pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 76.6,
+        "hs_p99_ms": 342.55,
+        "fct_median_ms": 598.97,
+        "fct_mean_ms": 525.37,
+        "fct_p95_ms": 856.55,
+        "fct_p99_ms": 926.62
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 198.71,
+        "hs_p99_ms": 628.97,
+        "fct_median_ms": 699.7,
+        "fct_mean_ms": 699.5,
+        "fct_p95_ms": 950.96,
+        "fct_p99_ms": 1056.35
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 132.47,
+        "hs_p99_ms": 333.45,
+        "fct_median_ms": 655.28,
+        "fct_mean_ms": 602.93,
+        "fct_p95_ms": 960.76,
+        "fct_p99_ms": 991.6
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 77.77,
+        "hs_p99_ms": 363.26,
+        "fct_median_ms": 429.58,
+        "fct_mean_ms": 507.01,
+        "fct_p95_ms": 827.67,
+        "fct_p99_ms": 829.46
+      }
+    },
+    "2pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 132.36,
+        "hs_p99_ms": 353.43,
+        "fct_median_ms": 601.48,
+        "fct_mean_ms": 552.21,
+        "fct_p95_ms": 830.5,
+        "fct_p99_ms": 830.66
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 202.18,
+        "hs_p99_ms": 501.31,
+        "fct_median_ms": 677.6,
+        "fct_mean_ms": 680.99,
+        "fct_p95_ms": 1014.92,
+        "fct_p99_ms": 1339.8
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 78.06,
+        "hs_p99_ms": 503.79,
+        "fct_median_ms": 616.44,
+        "fct_mean_ms": 592.86,
+        "fct_p95_ms": 1057.88,
+        "fct_p99_ms": 1194.8
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 133.68,
+        "hs_p99_ms": 342.65,
+        "fct_median_ms": 500.21,
+        "fct_mean_ms": 545.95,
+        "fct_p95_ms": 968.49,
+        "fct_p99_ms": 1109.45
+      }
+    },
+    "4pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 135.04,
+        "hs_p99_ms": 352.67,
+        "fct_median_ms": 653.04,
+        "fct_mean_ms": 653.1,
+        "fct_p95_ms": 1128.71,
+        "fct_p99_ms": 1307.7
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 213.29,
+        "hs_p99_ms": 488.49,
+        "fct_median_ms": 808.19,
+        "fct_mean_ms": 817.79,
+        "fct_p95_ms": 1222.39,
+        "fct_p99_ms": 1441.44
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 136.54,
+        "hs_p99_ms": 780.46,
+        "fct_median_ms": 611.64,
+        "fct_mean_ms": 697.94,
+        "fct_p95_ms": 1444.03,
+        "fct_p99_ms": 1508.11
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 133.65,
+        "hs_p99_ms": 359.39,
+        "fct_median_ms": 622.01,
+        "fct_mean_ms": 600.21,
+        "fct_p95_ms": 921.36,
+        "fct_p99_ms": 953.52
+      }
+    },
+    "6pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 136.31,
+        "hs_p99_ms": 645.01,
+        "fct_median_ms": 759.94,
+        "fct_mean_ms": 714.56,
+        "fct_p95_ms": 1137.87,
+        "fct_p99_ms": 1197.27
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 212.92,
+        "hs_p99_ms": 687.36,
+        "fct_median_ms": 925.69,
+        "fct_mean_ms": 928.92,
+        "fct_p95_ms": 1441.69,
+        "fct_p99_ms": 1474.49
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 135.53,
+        "hs_p99_ms": 358.39,
+        "fct_median_ms": 769.76,
+        "fct_mean_ms": 768.38,
+        "fct_p95_ms": 1086.44,
+        "fct_p99_ms": 1424.81
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 132.76,
+        "hs_p99_ms": 333.98,
+        "fct_median_ms": 740.55,
+        "fct_mean_ms": 711.66,
+        "fct_p95_ms": 1056.09,
+        "fct_p99_ms": 1090.29
+      }
+    },
+    "8pct": {
+      "rfc10024": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 135.14,
+        "hs_p99_ms": 630.56,
+        "fct_median_ms": 686.55,
+        "fct_mean_ms": 698.74,
+        "fct_p95_ms": 1202.08,
+        "fct_p99_ms": 1395.86
+      },
+      "naive_tri": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 210.25,
+        "hs_p99_ms": 861.89,
+        "fct_median_ms": 967.21,
+        "fct_mean_ms": 1053.24,
+        "fct_p95_ms": 1857.54,
+        "fct_p99_ms": 2417.06
+      },
+      "tarke_rinv": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 127.83,
+        "hs_p99_ms": 621.46,
+        "fct_median_ms": 839.55,
+        "fct_mean_ms": 789.19,
+        "fct_p95_ms": 1393.02,
+        "fct_p99_ms": 1399.94
+      },
+      "tarke_warm": {
+        "trials": 35,
+        "failures": 0,
+        "hs_median_ms": 139.03,
+        "hs_p99_ms": 719.13,
+        "fct_median_ms": 819.92,
+        "fct_mean_ms": 910.18,
+        "fct_p95_ms": 1966.83,
+        "fct_p99_ms": 2040.19
+      }
+    }
+  },
+  "pcap_audits": {
+    "quic_rfc10024": {
+      "total_packets": 7,
+      "c2s_packets": 5,
+      "s2c_packets": 2,
+      "client_flight1_udp_bytes": 1200,
+      "server_flight1_udp_bytes": 1821,
+      "observed_amplification_ratio": 1.52,
+      "max_ethernet_frame_bytes": 1242
+    },
+    "quic_naive_tri": {
+      "total_packets": 30,
+      "c2s_packets": 17,
+      "s2c_packets": 13,
+      "client_flight1_udp_bytes": 3600,
+      "server_flight1_udp_bytes": 10800,
+      "observed_amplification_ratio": 3.0,
+      "max_ethernet_frame_bytes": 1242
+    },
+    "quic_tarke_rinv": {
+      "total_packets": 53,
+      "c2s_packets": 38,
+      "s2c_packets": 15,
+      "client_flight1_udp_bytes": 1200,
+      "server_flight1_udp_bytes": 1820,
+      "observed_amplification_ratio": 1.52,
+      "max_ethernet_frame_bytes": 1242
+    },
+    "quic_tarke_warm": {
+      "total_packets": 53,
+      "c2s_packets": 35,
+      "s2c_packets": 18,
+      "client_flight1_udp_bytes": 1200,
+      "server_flight1_udp_bytes": 1821,
+      "observed_amplification_ratio": 1.52,
+      "max_ethernet_frame_bytes": 1242
+    }
+  }
+}
