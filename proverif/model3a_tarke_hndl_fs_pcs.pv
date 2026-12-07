@@ -1,0 +1,148 @@
+(* ==========================================================================
+   ProVerif 2.05 Model 3a: Proposed TARKE Protocol — Multi-Phase HNDL, 2-of-3
+   Cross-Family Secrecy, Warm Forward Secrecy (FS), & Post-Compromise (PCS)
+   Authors: Abdulkader Hajjouz, Manar Hajjouz (ITMO University)
+   ========================================================================== *)
+
+set ignoreTypes = false.
+free c: channel.
+
+type skey.
+type pkey.
+type kem_sk.
+type kem_pk.
+type kem_ss.
+type prk_t.
+type chain_t.
+type symkey.
+type anchor_tau.
+type epoch0.
+type epoch1.
+type epoch2.
+
+fun pk(skey): pkey.
+fun sign(skey, bitstring): bitstring.
+reduc forall sk: skey, m: bitstring; checksign(pk(sk), m, sign(sk, m)) = m.
+
+fun hash(bitstring): bitstring.
+fun hmac(symkey, bitstring): bitstring.
+fun pk2bs(kem_pk): bitstring [data, typeConverter].
+
+fun kem_pub(kem_sk): kem_pk.
+fun encaps_ct(kem_pk, bitstring): bitstring.
+fun encaps_ss(kem_pk, bitstring): kem_ss.
+reduc forall dk: kem_sk, r: bitstring;
+    decaps(dk, encaps_ct(kem_pub(dk), r)) = encaps_ss(kem_pub(dk), r).
+
+fun dual_prf_fast(kem_ss, kem_ss, bitstring): prk_t.
+fun derive_ae(prk_t): symkey.
+fun derive_chain(prk_t): chain_t.
+fun derive_hs(prk_t): symkey.
+fun dual_prf_tri(chain_t, kem_ss, bitstring): prk_t.
+fun derive_ktri(prk_t): symkey.
+fun derive_seal_enc(prk_t): symkey.
+fun derive_seal_mac(prk_t): symkey.
+fun derive_e0(prk_t): epoch0.
+
+fun ratchet_psk0(epoch0): kem_ss.
+fun ratchet_advance1(epoch0, prk_t, bitstring): epoch1.
+fun ratchet_advance2(epoch1, prk_t, bitstring): epoch2.
+
+fun aead_enc(symkey, bitstring): bitstring.
+reduc forall k: symkey, m: bitstring; aead_dec(k, aead_enc(k, m)) = m.
+
+fun stream_mask(symkey, bitstring): bitstring.
+reduc forall kp: symkey, m: bitstring; stream_unmask(kp, stream_mask(kp, m)) = m.
+
+fun xor_key(symkey, bitstring): anchor_tau.
+reduc forall kp: symkey, h: bitstring; unxor_key(xor_key(kp, h), h) = kp.
+
+fun ctr_seal(symkey, anchor_tau): bitstring.
+reduc forall ke: symkey, tau: anchor_tau; ctr_open(ke, ctr_seal(ke, tau)) = tau.
+
+free secret_1rtt_hndl: bitstring [private].
+free secret_lattice_guarded: bitstring [private].
+free secret_warm_epoch1_fs: bitstring [private].
+free secret_warm_healed_pcs: bitstring [private].
+
+query attacker(secret_1rtt_hndl).
+query attacker(secret_lattice_guarded).
+query attacker(secret_warm_epoch1_fs).
+query attacker(secret_warm_healed_pcs).
+
+let Target_HNDL_and_WarmFS(skR: skey) =
+    new dkC: kem_sk; new dkL: kem_sk; new dkQ: kem_sk;
+    let ekC = kem_pub(dkC) in let ekL = kem_pub(dkL) in let ekQ = kem_pub(dkQ) in
+    let cekQ = hash(pk2bs(ekQ)) in
+    new rC: bitstring; new rL: bitstring; new rQ: bitstring;
+    let ctC = encaps_ct(ekC, rC) in let ssC = encaps_ss(ekC, rC) in
+    let ctL = encaps_ct(ekL, rL) in let ssL = encaps_ss(ekL, rL) in
+    let ctQ = encaps_ct(ekQ, rQ) in let ssQ = encaps_ss(ekQ, rQ) in
+    let cctQ = hash(ctQ) in
+    let t1 = (ekC, ekL, ctC, ctL) in
+    let sig1 = sign(skR, (t1, cekQ, cctQ)) in
+    let prk_fast = dual_prf_fast(ssC, ssL, t1) in
+    let k_ae = derive_ae(prk_fast) in
+    let k_hs = derive_hs(prk_fast) in
+    let k_chain = derive_chain(prk_fast) in
+    new k_pkg: symkey;
+    let y1 = stream_mask(k_pkg, secret_1rtt_hndl) in
+    let h_ell = hash(y1) in
+    let t2 = (t1, sig1, ctQ) in
+    let prk_tri = dual_prf_tri(k_chain, ssQ, t2) in
+    let k_seal_enc = derive_seal_enc(prk_tri) in
+    let k_seal_mac = derive_seal_mac(prk_tri) in
+    let c_body = ctr_seal(k_seal_enc, xor_key(k_pkg, h_ell)) in
+    let t_cmt = hmac(k_seal_mac, (h_ell, c_body)) in
+    out(c, (ekC, ekL, ekQ));
+    out(c, (ctC, ctL, sig1));
+    out(c, aead_enc(k_ae, y1));
+    out(c, aead_enc(k_hs, ctQ));
+    out(c, (c_body, t_cmt));
+    (* Warm Epoch 1 -> Epoch 2 forward-secret ratchet *)
+    let e0 = derive_e0(prk_tri) in
+    new dkC1: kem_sk; new dkL1: kem_sk;
+    new rC1: bitstring; new rL1: bitstring;
+    let ekC1 = kem_pub(dkC1) in let ekL1 = kem_pub(dkL1) in
+    let ctC1 = encaps_ct(ekC1, rC1) in let ssC1 = encaps_ss(ekC1, rC1) in
+    let ctL1 = encaps_ct(ekL1, rL1) in let ssL1 = encaps_ss(ekL1, rL1) in
+    let tw1 = (ekC1, ekL1, ctC1, ctL1) in
+    let prk_w1 = dual_prf_tri(derive_chain(dual_prf_fast(ssC1, ssL1, tw1)), ratchet_psk0(e0), tw1) in
+    let kw1 = derive_ktri(prk_w1) in
+    let e1 = ratchet_advance1(e0, prk_w1, tw1) in
+    new tw2: bitstring;
+    let e2 = ratchet_advance2(e1, prk_w1, tw2) in
+    out(c, (tw1, aead_enc(kw1, secret_warm_epoch1_fs)));
+    (* Retroactive HNDL disclosure of (dkC, dkL, dkC1, dkL1, skR) + future state E_2 *)
+    out(c, (dkC, dkL));
+    out(c, (dkC1, dkL1));
+    out(c, (skR, e2)).
+
+let Target_2of3_and_PCS(skR: skey) =
+    new dkC: kem_sk; new dkL: kem_sk; new dkQ: kem_sk;
+    let ekC = kem_pub(dkC) in let ekL = kem_pub(dkL) in let ekQ = kem_pub(dkQ) in
+    new rC: bitstring; new rL: bitstring; new rQ: bitstring;
+    let ctC = encaps_ct(ekC, rC) in let ssC = encaps_ss(ekC, rC) in
+    let ctL = encaps_ct(ekL, rL) in let ssL = encaps_ss(ekL, rL) in
+    let ctQ = encaps_ct(ekQ, rQ) in let ssQ = encaps_ss(ekQ, rQ) in
+    let t1 = (ekC, ekL, ctC, ctL) in
+    let prk_tri = dual_prf_tri(derive_chain(dual_prf_fast(ssC, ssL, t1)), ssQ, (t1, ctQ)) in
+    out(c, (t1, ekQ, ctQ));
+    out(c, aead_enc(derive_ktri(prk_tri), secret_lattice_guarded));
+    let e0_leaked = derive_e0(prk_tri) in
+    out(c, e0_leaked);
+    new dkC_p: kem_sk; new dkL_p: kem_sk;
+    new rC_p: bitstring; new rL_p: bitstring;
+    let ctC_p = encaps_ct(kem_pub(dkC_p), rC_p) in let ssC_p = encaps_ss(kem_pub(dkC_p), rC_p) in
+    let ctL_p = encaps_ct(kem_pub(dkL_p), rL_p) in let ssL_p = encaps_ss(kem_pub(dkL_p), rL_p) in
+    let tw_p = (kem_pub(dkC_p), kem_pub(dkL_p), ctC_p, ctL_p) in
+    let prk_heal = dual_prf_tri(derive_chain(dual_prf_fast(ssC_p, ssL_p, tw_p)), ratchet_psk0(e0_leaked), tw_p) in
+    out(c, (dkC_p, tw_p));
+    out(c, aead_enc(derive_ktri(prk_heal), secret_warm_healed_pcs));
+    (* Retroactive disclosure of X25519 (dkC) and HQC-1 (dkQ) while ML-KEM (dkL) holds *)
+    out(c, (dkC, dkQ)).
+
+process
+    new skR: skey;
+    out(c, pk(skR));
+    ( Target_HNDL_and_WarmFS(skR) | Target_2of3_and_PCS(skR) )

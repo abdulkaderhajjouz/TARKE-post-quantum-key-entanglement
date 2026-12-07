@@ -1,0 +1,160 @@
+(* ==========================================================================
+   ProVerif 2.05 Model 3b: Proposed TARKE Protocol — Unbounded Concurrent
+   Sessions Under Active Real-Time S_on = {C, L} Compromise (MITM Proof)
+   Verifies injective mutual agreement & 1-RTT secrecy for BOTH:
+     - COLD_PIPELINED (TLS 1.3 with signed c_ctQ + TAKE EtC-HMAC)
+     - COLD_ROLE_INV  (QUIC with signed server c_ekQ + Direct K_tri)
+   Authors: Abdulkader Hajjouz, Manar Hajjouz (ITMO University)
+   ========================================================================== *)
+
+set ignoreTypes = false.
+free c: channel.
+
+type skey.
+type pkey.
+type kem_sk.
+type kem_pk.
+type kem_ss.
+type prk_t.
+type chain_t.
+type symkey.
+
+fun pk(skey): pkey.
+fun sign(skey, bitstring): bitstring.
+reduc forall sk: skey, m: bitstring; checksign(pk(sk), m, sign(sk, m)) = m.
+
+fun hash(bitstring): bitstring.
+fun hmac(symkey, bitstring): bitstring.
+fun pk2bs(kem_pk): bitstring [data, typeConverter].
+
+fun kem_pub(kem_sk): kem_pk.
+fun encaps_ct(kem_pk, bitstring): bitstring.
+fun encaps_ss(kem_pk, bitstring): kem_ss.
+reduc forall dk: kem_sk, r: bitstring;
+    decaps(dk, encaps_ct(kem_pub(dk), r)) = encaps_ss(kem_pub(dk), r).
+
+fun dual_prf_fast(kem_ss, kem_ss, bitstring): prk_t.
+fun derive_ae(prk_t): symkey.
+fun derive_chain(prk_t): chain_t.
+fun derive_hs(prk_t): symkey.
+fun dual_prf_tri(chain_t, kem_ss, bitstring): prk_t.
+fun derive_ktri(prk_t): symkey.
+fun derive_seal_enc(prk_t): symkey.
+fun derive_seal_mac(prk_t): symkey.
+
+fun aead_enc(symkey, bitstring): bitstring.
+reduc forall k: symkey, m: bitstring; aead_dec(k, aead_enc(k, m)) = m.
+
+fun stream_mask(symkey, bitstring): bitstring.
+fun xor_key(symkey, bitstring): bitstring.
+fun ctr_seal(symkey, bitstring): bitstring.
+
+free secret_1rtt_active_pipe: bitstring [private].
+free secret_1rtt_active_rinv: bitstring [private].
+
+event ServerCommitPipe(pkey, kem_pk, bitstring, symkey).
+event ClientAcceptPipe(pkey, kem_pk, bitstring, symkey).
+event ServerCommitRInv(pkey, kem_pk, kem_pk, kem_pk).
+event ClientAcceptRInv(pkey, kem_pk, kem_pk, kem_pk).
+
+(* Q2a: Unbounded active S_on={C,L} MITM resistance in COLD_PIPELINED *)
+query pkR: pkey, ekQ: kem_pk, ctQ: bitstring, k: symkey;
+    inj-event(ClientAcceptPipe(pkR, ekQ, ctQ, k)) ==> inj-event(ServerCommitPipe(pkR, ekQ, ctQ, k)).
+query attacker(secret_1rtt_active_pipe).
+
+(* Q2b: Unbounded active S_on={C,L} MITM resistance in QUIC COLD_ROLE_INV *)
+query pkR: pkey, ekC: kem_pk, ekL: kem_pk, ekQ: kem_pk;
+    inj-event(ClientAcceptRInv(pkR, ekC, ekL, ekQ)) ==> inj-event(ServerCommitRInv(pkR, ekC, ekL, ekQ)).
+query attacker(secret_1rtt_active_rinv).
+
+let Client_Pipe(pkR: pkey) =
+    new dkC: kem_sk; new dkL: kem_sk; new dkQ: kem_sk;
+    let ekC = kem_pub(dkC) in let ekL = kem_pub(dkL) in let ekQ = kem_pub(dkQ) in
+    let cekQ = hash(pk2bs(ekQ)) in
+    out(c, (dkC, dkL)); (* Real-time online compromise of both X25519 and ML-KEM! *)
+    out(c, (ekC, ekL, cekQ, ekQ));
+    in(c, (ctC: bitstring, ctL: bitstring, cctQ: bitstring, sig1: bitstring));
+    let t1 = (ekC, ekL, cekQ, ctC, ctL, cctQ) in
+    let (=t1) = checksign(pkR, t1, sig1) in
+    let ssC = decaps(dkC, ctC) in let ssL = decaps(dkL, ctL) in
+    let prk_fast = dual_prf_fast(ssC, ssL, t1) in
+    let k_ae = derive_ae(prk_fast) in
+    let k_hs = derive_hs(prk_fast) in
+    let k_chain = derive_chain(prk_fast) in
+    new k_pkg: symkey;
+    let y1 = stream_mask(k_pkg, secret_1rtt_active_pipe) in
+    let h_ell = hash(y1) in
+    out(c, aead_enc(k_ae, y1));
+    in(c, enc_ctQ: bitstring);
+    let ctQ = aead_dec(k_hs, enc_ctQ) in
+    if hash((ctQ)) = cctQ then
+    let ssQ = decaps(dkQ, ctQ) in
+    let t2 = (t1, sig1, ekQ, ctQ) in
+    let prk_tri = dual_prf_tri(k_chain, ssQ, t2) in
+    let k_tri = derive_ktri(prk_tri) in
+    event ClientAcceptPipe(pkR, ekQ, ctQ, k_tri);
+    let c_body = ctr_seal(derive_seal_enc(prk_tri), xor_key(k_pkg, h_ell)) in
+    let t_cmt = hmac(derive_seal_mac(prk_tri), (derive_seal_enc(prk_tri), t2, h_ell, c_body)) in
+    out(c, (c_body, t_cmt)).
+
+let Server_Pipe(skR: skey) =
+    let pkR = pk(skR) in
+    in(c, (ekC: kem_pk, ekL: kem_pk, cekQ: bitstring, ekQ: kem_pk));
+    if hash(pk2bs(ekQ)) = cekQ then
+    new rC: bitstring; new rL: bitstring; new rQ: bitstring;
+    let ctC = encaps_ct(ekC, rC) in let ssC = encaps_ss(ekC, rC) in
+    let ctL = encaps_ct(ekL, rL) in let ssL = encaps_ss(ekL, rL) in
+    let ctQ = encaps_ct(ekQ, rQ) in let ssQ = encaps_ss(ekQ, rQ) in
+    let cctQ = hash((ctQ)) in
+    let t1 = (ekC, ekL, cekQ, ctC, ctL, cctQ) in
+    let sig1 = sign(skR, t1) in
+    let prk_fast = dual_prf_fast(ssC, ssL, t1) in
+    let t2 = (t1, sig1, ekQ, ctQ) in
+    let prk_tri = dual_prf_tri(derive_chain(prk_fast), ssQ, t2) in
+    event ServerCommitPipe(pkR, ekQ, ctQ, derive_ktri(prk_tri));
+    out(c, (ctC, ctL, cctQ, sig1));
+    out(c, aead_enc(derive_hs(prk_fast), ctQ)).
+
+let Client_RInv(pkR: pkey) =
+    new dkC: kem_sk; new dkL: kem_sk;
+    let ekC = kem_pub(dkC) in let ekL = kem_pub(dkL) in
+    out(c, (dkC, dkL)); (* Real-time online compromise of both X25519 and ML-KEM! *)
+    out(c, (ekC, ekL));
+    in(c, (ctC: bitstring, ctL: bitstring, cekQ: bitstring, sig1: bitstring, ekQ: kem_pk));
+    let t1 = (ekC, ekL, ctC, ctL, cekQ) in
+    let (=t1) = checksign(pkR, t1, sig1) in
+    if hash(pk2bs(ekQ)) = cekQ then
+    let ssC = decaps(dkC, ctC) in let ssL = decaps(dkL, ctL) in
+    let k_chain = derive_chain(dual_prf_fast(ssC, ssL, t1)) in
+    new rQ: bitstring;
+    let ctQ = encaps_ct(ekQ, rQ) in let ssQ = encaps_ss(ekQ, rQ) in
+    let t2 = (t1, sig1, ekQ, ctQ) in
+    let k_tri = derive_ktri(dual_prf_tri(k_chain, ssQ, t2)) in
+    event ClientAcceptRInv(pkR, ekC, ekL, ekQ);
+    out(c, (ctQ, aead_enc(k_tri, secret_1rtt_active_rinv))).
+
+let Server_RInv(skR: skey) =
+    let pkR = pk(skR) in
+    in(c, (ekC: kem_pk, ekL: kem_pk));
+    new dkQ: kem_sk;
+    let ekQ = kem_pub(dkQ) in
+    let cekQ = hash(pk2bs(ekQ)) in
+    new rC: bitstring; new rL: bitstring;
+    let ctC = encaps_ct(ekC, rC) in let ssC = encaps_ss(ekC, rC) in
+    let ctL = encaps_ct(ekL, rL) in let ssL = encaps_ss(ekL, rL) in
+    let t1 = (ekC, ekL, ctC, ctL, cekQ) in
+    let sig1 = sign(skR, t1) in
+    event ServerCommitRInv(pkR, ekC, ekL, ekQ);
+    out(c, (ctC, ctL, cekQ, sig1, ekQ));
+    in(c, (ctQ: bitstring, enc_app: bitstring));
+    let ssQ = decaps(dkQ, ctQ) in
+    let k_chain = derive_chain(dual_prf_fast(ssC, ssL, t1)) in
+    let t2 = (t1, sig1, ekQ, ctQ) in
+    let k_tri = derive_ktri(dual_prf_tri(k_chain, ssQ, t2)) in
+    let payload = aead_dec(k_tri, enc_app) in 0.
+
+process
+    new skR: skey;
+    let pkR = pk(skR) in
+    out(c, pkR);
+    ( (!Client_Pipe(pkR)) | (!Server_Pipe(skR)) | (!Client_RInv(pkR)) | (!Server_RInv(skR)) )

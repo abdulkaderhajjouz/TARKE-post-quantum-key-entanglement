@@ -1,0 +1,92 @@
+(* ==========================================================================
+   ProVerif 2.05 Model 2: Unbound Pipelined Stage-2 Delivery Vulnerability
+   Demonstrates automated discovery of the real-time Active MITM Stage-2
+   ciphertext substitution attack when ct_Q is encrypted only under K_hs
+   without TARKE's signed c_ctQ or CertVerify_2 commitment under S_on={C,L}.
+   Authors: Abdulkader Hajjouz, Manar Hajjouz (ITMO University)
+   ========================================================================== *)
+
+free c: channel.
+
+type skey.
+type pkey.
+type kem_sk.
+type kem_pk.
+type kem_ss.
+type symkey.
+
+fun pk(skey): pkey.
+fun sign(skey, bitstring): bitstring.
+reduc forall sk: skey, m: bitstring; checksign(pk(sk), m, sign(sk, m)) = m.
+
+fun hash(bitstring): bitstring.
+fun pk2bs(kem_pk): bitstring [data, typeConverter].
+
+fun kem_pub(kem_sk): kem_pk.
+fun encaps_ct(kem_pk, bitstring): bitstring.
+fun encaps_ss(kem_pk, bitstring): kem_ss.
+reduc forall dk: kem_sk, r: bitstring;
+    decaps(dk, encaps_ct(kem_pub(dk), r)) = encaps_ss(kem_pub(dk), r).
+
+fun kdf_hs(kem_ss, kem_ss, bitstring): symkey.
+fun kdf_tri(kem_ss, kem_ss, kem_ss, bitstring): symkey.
+fun aead_enc(symkey, bitstring): bitstring.
+reduc forall k: symkey, m: bitstring; aead_dec(k, aead_enc(k, m)) = m.
+
+event ServerDeriveTri(pkey, kem_pk, bitstring, symkey).
+event ClientAcceptTri(pkey, kem_pk, bitstring, symkey).
+
+(* Mutual agreement query: if Client accepts K_tri with Server pkR, did Server derive it? *)
+query pkR: pkey, ekQ: kem_pk, ctQ: bitstring, k: symkey;
+    inj-event(ClientAcceptTri(pkR, ekQ, ctQ, k)) ==> inj-event(ServerDeriveTri(pkR, ekQ, ctQ, k)).
+
+let Client(pkR: pkey) =
+    new dkC: kem_sk;
+    new dkL: kem_sk;
+    new dkQ: kem_sk;
+    let ekC = kem_pub(dkC) in
+    let ekL = kem_pub(dkL) in
+    let ekQ = kem_pub(dkQ) in
+    let cekQ = hash(pk2bs(ekQ)) in
+    (* Active S_on = {C, L} regime: attacker can break C and L online, while skR & dkQ stay secure *)
+    out(c, (dkC, dkL));
+    out(c, (ekC, ekL, cekQ, ekQ));
+    in(c, (ctC: bitstring, ctL: bitstring, sig1: bitstring));
+    let t1 = (ekC, ekL, cekQ, ctC, ctL) in
+    let (=t1) = checksign(pkR, t1, sig1) in
+    let ssC = decaps(dkC, ctC) in
+    let ssL = decaps(dkL, ctL) in
+    let k_hs = kdf_hs(ssC, ssL, t1) in
+    (* Vulnerable Stage 2: ctQ authenticated ONLY under k_hs, NOT bound by sig1! *)
+    in(c, enc_ctQ: bitstring);
+    let ctQ = aead_dec(k_hs, enc_ctQ) in
+    let ssQ = decaps(dkQ, ctQ) in
+    let k_tri = kdf_tri(ssC, ssL, ssQ, (t1, ctQ)) in
+    event ClientAcceptTri(pkR, ekQ, ctQ, k_tri).
+
+let Server(skR: skey) =
+    let pkR = pk(skR) in
+    in(c, (ekC: kem_pk, ekL: kem_pk, cekQ: bitstring, ekQ: kem_pk));
+    if hash(pk2bs(ekQ)) = cekQ then
+    new rC: bitstring;
+    new rL: bitstring;
+    new rQ: bitstring;
+    let ctC = encaps_ct(ekC, rC) in
+    let ssC = encaps_ss(ekC, rC) in
+    let ctL = encaps_ct(ekL, rL) in
+    let ssL = encaps_ss(ekL, rL) in
+    let t1 = (ekC, ekL, cekQ, ctC, ctL) in
+    let sig1 = sign(skR, t1) in
+    out(c, (ctC, ctL, sig1));
+    let k_hs = kdf_hs(ssC, ssL, t1) in
+    let ctQ = encaps_ct(ekQ, rQ) in
+    let ssQ = encaps_ss(ekQ, rQ) in
+    let k_tri = kdf_tri(ssC, ssL, ssQ, (t1, ctQ)) in
+    event ServerDeriveTri(pkR, ekQ, ctQ, k_tri);
+    out(c, aead_enc(k_hs, ctQ)).
+
+process
+    new skR: skey;
+    let pkR = pk(skR) in
+    out(c, pkR);
+    ( (!Client(pkR)) | (!Server(skR)) )
